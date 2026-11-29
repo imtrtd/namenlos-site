@@ -1,20 +1,18 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { Glyph, HeroScene, Layout, Line } from "@/lib/hero-scene";
 
 /**
- * Reveals its heading as if painted with a spray can. The real text stays in the
- * DOM (search engines, screen readers); a canvas on top paints it in, then keeps
- * only the overspray and drips. Visitors who prefer reduced motion, or have no
- * JavaScript, simply see the text.
+ * Hero heading painted by a 3D spray can (WebGL, loaded on demand). The real
+ * text stays in the DOM for search engines and screen readers. Visitors without
+ * WebGL, on data saver, on weak devices or preferring reduced motion see it as is.
  */
 
-/** Room around the text for overspray and drips, in CSS pixels. */
-const PAD = 48;
-const DURATION = 2600;
+/** Room around the heading for the can, overspray and drips, in CSS pixels. */
+const PAD = 90;
+/** If the 3D scene is not running by then, show the text and skip the painting. */
+const PATIENCE_MS = 2200;
 
-type Glyph = { char: string; x: number; y: number; color: string };
-type Line = { left: number; right: number; top: number; bottom: number; color: string };
-
-function measure(root: HTMLElement) {
+function measure(root: HTMLElement): Layout {
   const origin = root.getBoundingClientRect();
   const glyphs: Glyph[] = [];
   const lines: Line[] = [];
@@ -58,171 +56,11 @@ function measure(root: HTMLElement) {
   return { glyphs, lines, font, width: origin.width + PAD * 2, height: origin.height + PAD * 2 };
 }
 
-function makeLayer(width: number, height: number, dpr: number) {
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.ceil(width * dpr);
-  canvas.height = Math.ceil(height * dpr);
-  const ctx = canvas.getContext("2d")!;
-  ctx.scale(dpr, dpr);
-  return { canvas, ctx };
-}
-
-/** Soft round dab used for the paint coverage mask. */
-function makeDab() {
-  const c = document.createElement("canvas");
-  c.width = c.height = 64;
-  const ctx = c.getContext("2d")!;
-  const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-  g.addColorStop(0, "rgba(0,0,0,0.55)");
-  g.addColorStop(0.6, "rgba(0,0,0,0.25)");
-  g.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 64, 64);
-  return c;
-}
-
-function paint(root: HTMLElement, canvas: HTMLCanvasElement, done: () => void) {
-  const { glyphs, lines, font, width, height } = measure(root);
-  if (!glyphs.length) {
-    done();
-    return () => {};
-  }
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = Math.ceil(width * dpr);
-  canvas.height = Math.ceil(height * dpr);
-  canvas.style.width = `${width}px`;
-  canvas.style.height = `${height}px`;
-  const out = canvas.getContext("2d")!;
-
-  const text = makeLayer(width, height, dpr);
-  text.ctx.font = font;
-  text.ctx.textBaseline = "alphabetic";
-  for (const g of glyphs) {
-    text.ctx.fillStyle = g.color;
-    text.ctx.fillText(g.char, g.x, g.y);
-  }
-  const mask = makeLayer(width, height, dpr);
-  const mist = makeLayer(width, height, dpr); // overspray and drips stay afterwards
-  const dab = makeDab();
-
-  const widths = lines.map((l) => l.right - l.left);
-  const total = widths.reduce((a, b) => a + b, 0);
-
-  /** Nozzle position at progress 0..1 across all lines. */
-  const nozzle = (p: number) => {
-    let at = p * total;
-    let i = 0;
-    while (i < lines.length - 1 && at > widths[i]) at -= widths[i++];
-    const line = lines[i];
-    const h = line.bottom - line.top;
-    const wave = Math.sin((at / (h * 0.42)) * Math.PI);
-    return { x: line.left + at, y: line.top + h * (0.5 + 0.42 * wave), h, line };
-  };
-
-  // Drips start under some letters once the nozzle has passed them.
-  const drips = lines.flatMap((line) => {
-    const h = line.bottom - line.top;
-    const count = Math.max(1, Math.round((line.right - line.left) / (h * 2.2)));
-    const own = glyphs.filter((g) => Math.abs(g.y - line.bottom) < 4);
-    return Array.from({ length: count }, () => {
-      const g = own[Math.floor(Math.random() * own.length)];
-      return {
-        x: g.x + h * (0.08 + Math.random() * 0.12),
-        y: g.y - 2,
-        length: h * (0.18 + Math.random() * 0.4),
-        width: Math.max(1.5, h * (0.018 + Math.random() * 0.018)),
-        color: g.color,
-        line,
-        grown: 0,
-        started: false,
-      };
-    });
-  });
-
-  let frame = 0;
-  let start = 0;
-  let last = 0;
-  const step = (now: number) => {
-    start ||= now;
-    const p = Math.min(1, (now - start) / DURATION);
-
-    // Move the nozzle in small steps so the stroke has no gaps.
-    const stamps = Math.max(1, Math.ceil(((p - last) * total) / 2));
-    for (let i = 1; i <= stamps; i++) {
-      const n = nozzle(last + ((p - last) * i) / stamps);
-      const radius = n.h * 0.34;
-      // Tight line spacing: keep this stroke from revealing the neighbouring line.
-      mask.ctx.save();
-      mask.ctx.beginPath();
-      mask.ctx.rect(0, n.line.top - n.h * 0.07, width, n.h * 1.12);
-      mask.ctx.clip();
-      mask.ctx.drawImage(dab, n.x - radius, n.y - radius, radius * 2, radius * 2);
-      mask.ctx.restore();
-      mist.ctx.fillStyle = n.line.color;
-      for (let s = 0; s < 2; s++) {
-        const angle = Math.random() * Math.PI * 2;
-        const dist = radius * (0.5 + Math.random() * Math.random() * 1.4);
-        mist.ctx.globalAlpha = 0.12 + Math.random() * 0.35;
-        mist.ctx.beginPath();
-        mist.ctx.arc(
-          n.x + Math.cos(angle) * dist,
-          n.y + Math.sin(angle) * dist,
-          0.4 + Math.random() * 1.1,
-          0,
-          Math.PI * 2,
-        );
-        mist.ctx.fill();
-      }
-    }
-    mist.ctx.globalAlpha = 1;
-    const head = nozzle(p);
-
-    let dripping = false;
-    for (const d of drips) {
-      d.started ||= p === 1 || d.line.bottom < head.line.bottom || (d.line === head.line && head.x > d.x);
-      if (!d.started || d.grown >= d.length) continue;
-      dripping = true;
-      const next = Math.min(d.length, d.grown + 0.25 + (d.length - d.grown) * 0.025);
-      mist.ctx.fillStyle = d.color;
-      mist.ctx.fillRect(d.x - d.width / 2, d.y + d.grown, d.width, next - d.grown + 0.5);
-      if (next >= d.length) {
-        mist.ctx.beginPath();
-        mist.ctx.arc(d.x, d.y + next, d.width * 0.85, 0, Math.PI * 2);
-        mist.ctx.fill();
-      }
-      d.grown = next;
-    }
-
-    out.setTransform(1, 0, 0, 1, 0, 0);
-    out.clearRect(0, 0, canvas.width, canvas.height);
-    if (p < 1) {
-      out.drawImage(text.canvas, 0, 0);
-      out.globalCompositeOperation = "destination-in";
-      out.drawImage(mask.canvas, 0, 0);
-      out.globalCompositeOperation = "source-over";
-    } else {
-      done(); // the real text takes over; the canvas keeps overspray and drips
-    }
-    out.drawImage(mist.canvas, 0, 0);
-
-    // The spray cloud at the nozzle.
-    if (p < 1) {
-      out.scale(dpr, dpr);
-      out.fillStyle = head.line.color;
-      for (let i = 0; i < 70; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const dist = head.h * 0.4 * Math.sqrt(Math.random());
-        out.globalAlpha = 0.25 + Math.random() * 0.5;
-        out.fillRect(head.x + Math.cos(angle) * dist, head.y + Math.sin(angle) * dist, 1.4, 1.4);
-      }
-      out.globalAlpha = 1;
-    }
-
-    last = p;
-    if (p < 1 || dripping) frame = requestAnimationFrame(step);
-  };
-  frame = requestAnimationFrame(step);
-  return () => cancelAnimationFrame(frame);
+function canRender3d() {
+  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  if (nav.connection?.saveData || (nav.deviceMemory && nav.deviceMemory < 4)) return false;
+  return Boolean(document.createElement("canvas").getContext("webgl2"));
 }
 
 export function SprayTitle({
@@ -236,59 +74,94 @@ export function SprayTitle({
   children: ReactNode;
 }) {
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const holderRef = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  const painted = useRef("");
+
+  // Rebuild after a real width change (rotation, window resize).
+  useEffect(() => {
+    let timer = 0;
+    const read = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setWidth(titleRef.current?.clientWidth ?? 0), 160);
+    };
+    setWidth(titleRef.current?.clientWidth ?? 0);
+    window.addEventListener("resize", read);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("resize", read);
+    };
+  }, []);
 
   useEffect(() => {
     const title = titleRef.current;
-    const canvas = canvasRef.current;
-    if (!title || !canvas) return;
-    const reveal = () => {
+    const holder = holderRef.current;
+    if (!title || !holder || !width) return;
+    const show = () => {
       title.dataset.spray = "done";
     };
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      reveal();
+    if (!canRender3d()) {
+      show();
       return;
     }
-    title.dataset.spray = "painting";
-    let stop = () => {};
+    // Paint once per text; a resize only rebuilds the finished picture.
+    let repaint = painted.current !== text;
+    if (repaint) title.dataset.spray = "painting";
+    const patience = window.setTimeout(() => {
+      repaint = false;
+      show();
+    }, PATIENCE_MS);
+    let scene: HeroScene | null = null;
     let cancelled = false;
-    const clear = () => canvas.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
+    const canvas = document.createElement("canvas");
+    canvas.setAttribute("aria-hidden", "true");
+    canvas.className = "pointer-events-none absolute z-20";
+    canvas.style.left = canvas.style.top = `${-PAD}px`;
 
-    void document.fonts.ready.then(() => {
-      if (!cancelled) stop = paint(title, canvas, reveal);
-    });
+    void import("@/lib/hero-scene")
+      .then(async (module) => {
+        // The can's label is drawn with these fonts.
+        await Promise.all(module.CAN_FONTS.map((f) => document.fonts.load(f).catch(() => [])));
+        await document.fonts.ready;
+        return module;
+      })
+      .then(({ createHeroScene }) => {
+        if (cancelled) return;
+        const layout = measure(title);
+        if (!layout.glyphs.length) return show();
+        holder.appendChild(canvas);
+        scene = createHeroScene(canvas, layout, {
+          repaint,
+          onLost: () => {
+            canvas.remove();
+            show();
+          },
+        });
+        window.clearTimeout(patience);
+        painted.current = text;
+        // The WebGL letters replace the flat ones for as long as the scene lives.
+        title.dataset.spray = "gl";
+      })
+      .catch((err) => {
+        console.warn("[hero] 3D scene unavailable", err);
+        canvas.remove();
+        show();
+      });
 
-    // The paint was placed for this layout: after a width change just show the text.
-    let width = title.clientWidth;
-    const onResize = () => {
-      if (title.clientWidth === width) return;
-      width = title.clientWidth;
-      stop();
-      clear();
-      reveal();
-    };
-    window.addEventListener("resize", onResize);
     return () => {
       cancelled = true;
-      stop();
-      clear();
-      window.removeEventListener("resize", onResize);
+      window.clearTimeout(patience);
+      scene?.dispose();
+      canvas.remove();
+      show();
     };
-  }, [text]);
+  }, [text, width]);
 
   return (
-    <div className="relative">
+    <div ref={holderRef} className="relative">
       <h1 ref={titleRef} className={`spray-title ${className ?? ""}`}>
         {children}
       </h1>
-      <canvas
-        ref={canvasRef}
-        aria-hidden
-        className="pointer-events-none absolute"
-        style={{ left: -PAD, top: -PAD }}
-        width={0}
-        height={0}
-      />
     </div>
   );
 }

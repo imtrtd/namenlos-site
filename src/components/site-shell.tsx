@@ -1,10 +1,16 @@
 import { useEffect, type ReactNode } from "react";
+import { useRouterState } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { useSiteMotion } from "@/lib/motion";
 import { useTelegramWebApp } from "@/lib/telegram-webapp";
 
 export function SiteShell({ children }: { children: ReactNode }) {
   const { isMini } = useTelegramWebApp();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  useSiteMotion(pathname);
+  // The booking form and the studio cabinet stay plain and easy to read.
+  const punk = !/^\/(admin|book)/.test(pathname);
 
   useEffect(() => {
     const root = document.querySelector(".site-shell");
@@ -19,7 +25,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div className="site-shell flex min-h-dvh flex-col">
+    <div className={`site-shell flex min-h-dvh flex-col ${punk ? "punk" : ""}`}>
       {isMini ? null : <SiteHeader />}
       <div className="flex flex-1 flex-col">{children}</div>
       {isMini ? null : <SiteFooter />}

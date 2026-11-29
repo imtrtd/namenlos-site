@@ -3,6 +3,7 @@ import { pageHead, BUSINESS_JSON_LD } from "@/lib/seo";
 import { SiteShell } from "@/components/site-shell";
 import { MediaImg } from "@/components/media-img";
 import { SprayTitle } from "@/components/spray-title";
+import { TapeBand } from "@/components/tape-band";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { WORKS, type FlashItem } from "@/lib/catalog";
 import { SITE } from "@/lib/site";
@@ -73,8 +74,13 @@ function Home() {
             <p className="mt-3 text-right text-[0.65rem] uppercase tracking-[0.18em] text-muted">
               {t("about.stamp")}
             </p>
+            <span className="punk-sticker" aria-hidden>
+              {t("punk.sticker")}
+            </span>
           </div>
         </section>
+
+        <TapeBand top={t("punk.tape1")} bottom={t("punk.tape2")} />
 
         <section className="band">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-4">
