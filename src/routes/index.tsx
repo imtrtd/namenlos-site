@@ -1,22 +1,31 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { pageHead, BUSINESS_JSON_LD } from "@/lib/seo";
 import { SiteShell } from "@/components/site-shell";
 import { MediaImg } from "@/components/media-img";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { FLASH, WORKS } from "@/lib/catalog";
 import { SITE } from "@/lib/site";
-import { EVENTS, KINKY_IG, KINKY_WEB, NAMENLOS_IG } from "@/lib/events";
+import { upcomingEvents, KINKY_IG, KINKY_WEB, NAMENLOS_IG } from "@/lib/events";
 
 export const Route = createFileRoute("/")({
   component: Home,
-  head: () => ({
-    links: [
-      { rel: "preload", href: "/images/author.jpg", as: "image" },
-    ],
-  }),
+  head: () => {
+    const seo = pageHead(
+      "/",
+      "NAMENLOS — fine line & lettering tattoo in Nuremberg · Viktoriia",
+      "Custom tattoo by Viktoriia in Nuremberg (Nürnberg) and Kyiv: fine line, lettering, graphic. Ready designs from 80€. Book online or via Instagram.",
+    );
+    return {
+      ...seo,
+      links: [...seo.links, { rel: "preload", href: "/images/author.jpg", as: "image" }],
+      scripts: [{ type: "application/ld+json", children: BUSINESS_JSON_LD }],
+    };
+  },
 });
 
 function Home() {
   const { t, lang } = useI18n();
+  const upcoming = upcomingEvents();
   const previewFlash = FLASH.slice(0, 6);
   const previewWorks = WORKS.slice(0, 6);
 
@@ -92,7 +101,10 @@ function Home() {
               </h3>
               <p className="font-display text-xl uppercase text-yellow">{t("event.sub")}</p>
               <ul className="mt-5 space-y-2">
-                {EVENTS.map((ev) => (
+                {upcoming.length === 0 ? (
+              <li className="text-sm text-muted">{t("event.none")}</li>
+            ) : null}
+            {upcoming.map((ev) => (
                   <li key={ev.id}>
                     <a
                       href={ev.tickets}

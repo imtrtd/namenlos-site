@@ -1,13 +1,23 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { pageHead } from "@/lib/seo";
 import { SiteShell } from "@/components/site-shell";
 import { useI18n } from "@/lib/i18n";
 import { SITE } from "@/lib/site";
-import { EVENTS, KINKY_IG, KINKY_WEB, NAMENLOS_IG } from "@/lib/events";
+import { upcomingEvents, KINKY_IG, KINKY_WEB, NAMENLOS_IG } from "@/lib/events";
 
-export const Route = createFileRoute("/event")({ component: EventPage });
+export const Route = createFileRoute("/event")({
+  head: () =>
+    pageHead(
+      "/event",
+      "KINKY ON tour — guest tattoo dates · NAMENLOS",
+      "NAMENLOS as guest tattoo artist on the KINKY ON tour: dates, venues and tickets.",
+    ),
+  component: EventPage,
+});
 
 function EventPage() {
   const { t } = useI18n();
+  const upcoming = upcomingEvents();
   return (
     <SiteShell>
       <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-12">
@@ -28,7 +38,10 @@ function EventPage() {
           <p className="mt-4 leading-relaxed text-muted">{t("event.page.lead")}</p>
 
           <ul className="mt-8 space-y-4">
-            {EVENTS.map((ev) => (
+            {upcoming.length === 0 ? (
+              <li className="text-sm text-muted">{t("event.none")}</li>
+            ) : null}
+            {upcoming.map((ev) => (
               <li key={ev.id} className="border-t border-yellow/25 pt-4">
                 <p className="font-display text-2xl uppercase tracking-[0.08em] text-fg sm:text-3xl">
                   {ev.line}

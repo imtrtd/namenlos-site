@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteShell } from "@/components/site-shell";
 import { MediaImg } from "@/components/media-img";
@@ -7,7 +8,15 @@ import { FLASH, WORKS } from "@/lib/catalog";
 import { SITE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/designs")({ component: Designs });
+export const Route = createFileRoute("/designs")({
+  head: () =>
+    pageHead(
+      "/designs",
+      "Ready tattoo designs · NAMENLOS Nuremberg",
+      "Flash and ready-to-tattoo designs by Viktoriia: fine line, graphic and lettering. Pick a design and request a slot in Nuremberg.",
+    ),
+  component: Designs,
+});
 
 function Designs() {
   const { t, lang } = useI18n();
