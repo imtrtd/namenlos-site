@@ -1,11 +1,11 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useLoaderData } from "@tanstack/react-router";
 import { pageHead, BUSINESS_JSON_LD } from "@/lib/seo";
 import { SiteShell } from "@/components/site-shell";
 import { MediaImg } from "@/components/media-img";
 import { useI18n, type Lang } from "@/lib/i18n";
-import { FLASH, WORKS } from "@/lib/catalog";
+import { WORKS, type FlashItem } from "@/lib/catalog";
 import { SITE } from "@/lib/site";
-import { upcomingEvents, KINKY_IG, KINKY_WEB, NAMENLOS_IG } from "@/lib/events";
+import { upcomingEvents, eventLine, KINKY_IG, KINKY_WEB, NAMENLOS_IG } from "@/lib/events";
 
 export const Route = createFileRoute("/")({
   component: Home,
@@ -25,8 +25,8 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   const { t, lang } = useI18n();
-  const upcoming = upcomingEvents();
-  const previewFlash = FLASH.slice(0, 6);
+  const upcoming = upcomingEvents(useLoaderData({ from: "__root__" }).events);
+  const previewFlash = useLoaderData({ from: "__root__" }).designs.slice(0, 6);
   const previewWorks = WORKS.slice(0, 6);
 
   return (
@@ -112,7 +112,7 @@ function Home() {
                       rel="noopener noreferrer"
                       className="block font-display text-lg uppercase tracking-[0.08em] text-fg no-underline hover:text-yellow"
                     >
-                      {ev.line}
+                      {eventLine(ev)}
                     </a>
                     <p className="text-[0.65rem] uppercase tracking-[0.14em] text-muted">
                       {ev.venue} · {ev.city}
@@ -269,7 +269,7 @@ function FlashCard({
   item,
   lang,
 }: {
-  item: (typeof FLASH)[number];
+  item: FlashItem;
   lang: Lang;
 }) {
   const { t } = useI18n();

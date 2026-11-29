@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-router";
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
+import { getContent } from "@/lib/content";
 import { I18nProvider } from "@/lib/i18n";
 import { SITE } from "@/lib/site";
 import { Toaster } from "sonner";
@@ -16,6 +17,8 @@ const APP_DESC =
   "NAMENLOS — Viktoriia. Custom tattoo, fine line, lettering, graphic. Nuremberg / Kyiv. Use the pain as fuel.";
 
 export const Route = createRootRoute({
+  loader: () => getContent(),
+  staleTime: 60_000,
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -36,18 +39,14 @@ export const Route = createRootRoute({
       { rel: "apple-touch-icon", href: "/favicon.svg" },
       { rel: "stylesheet", href: appCss },
       { rel: "manifest", href: "/__grok/manifest.webmanifest" },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Oswald:wght@500;600;700&display=swap",
-      },
+      { rel: "stylesheet", href: "/fonts/site.css" },
     ],
   }),
   component: Root,
 });
 
 function Root() {
+  const content = Route.useLoaderData();
   return (
     <html lang="en" className="antialiased" suppressHydrationWarning>
       <head>
@@ -56,7 +55,7 @@ function Root() {
       <body className="bg-ink text-fg">
         <PreviewHostBridge />
         <AuthProvider>
-          <I18nProvider>
+          <I18nProvider overrides={content?.texts}>
             <Outlet />
             <Toaster
               theme="dark"

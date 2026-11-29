@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { pageHead } from "@/lib/seo";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useLoaderData } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { SiteShell } from "@/components/site-shell";
 import { useI18n } from "@/lib/i18n";
-import { FLASH } from "@/lib/catalog";
 import { submitBooking, buildTelegramText, type BookingInput } from "@/lib/booking";
 import { SITE } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -15,6 +14,7 @@ type Search = {
   design?: string;
   ref?: string;
   event?: string;
+  idea?: string;
 };
 
 export const Route = createFileRoute("/book")({
@@ -29,6 +29,7 @@ export const Route = createFileRoute("/book")({
     design: typeof s.design === "string" ? s.design : undefined,
     ref: typeof s.ref === "string" ? s.ref : undefined,
     event: typeof s.event === "string" ? s.event : undefined,
+    idea: typeof s.idea === "string" ? s.idea.slice(0, 200) : undefined,
   }),
   component: Book,
 });
@@ -37,7 +38,7 @@ function Book() {
   const { t, lang } = useI18n();
   const { isMini, displayName, handle, close } = useTelegramWebApp();
   const search = Route.useSearch();
-  const flash = FLASH.find((d) => d.id === search.design);
+  const flash = useLoaderData({ from: "__root__" }).designs.find((d) => d.id === search.design);
   const [step, setStep] = useState(1);
   const [kind, setKind] = useState<"private" | "org">(search.type === "org" ? "org" : "private");
   const [sending, setSending] = useState(false);
@@ -52,7 +53,9 @@ function Book() {
     size: "",
     idea: flash
       ? `${flash.title} · ${flash.style} · ${flash.price}`
-      : search.ref
+      : search.idea
+        ? search.idea
+        : search.ref
         ? `Similar to ${search.ref}`
         : search.event
           ? "KINKY ON · guest slot"

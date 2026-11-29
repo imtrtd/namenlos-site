@@ -1,9 +1,16 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useLoaderData } from "@tanstack/react-router";
 import { pageHead } from "@/lib/seo";
 import { SiteShell } from "@/components/site-shell";
 import { useI18n } from "@/lib/i18n";
 import { SITE } from "@/lib/site";
-import { upcomingEvents, KINKY_IG, KINKY_WEB, NAMENLOS_IG } from "@/lib/events";
+import {
+  upcomingEvents,
+  pastEvents,
+  eventLine,
+  KINKY_IG,
+  KINKY_WEB,
+  NAMENLOS_IG,
+} from "@/lib/events";
 
 export const Route = createFileRoute("/event")({
   head: () =>
@@ -17,7 +24,9 @@ export const Route = createFileRoute("/event")({
 
 function EventPage() {
   const { t } = useI18n();
-  const upcoming = upcomingEvents();
+  const { events, photos } = useLoaderData({ from: "__root__" });
+  const upcoming = upcomingEvents(events);
+  const past = pastEvents(events);
   return (
     <SiteShell>
       <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-12">
@@ -44,11 +53,12 @@ function EventPage() {
             {upcoming.map((ev) => (
               <li key={ev.id} className="border-t border-yellow/25 pt-4">
                 <p className="font-display text-2xl uppercase tracking-[0.08em] text-fg sm:text-3xl">
-                  {ev.line}
+                  {eventLine(ev)}
                 </p>
                 <p className="mt-1 text-sm uppercase tracking-[0.14em] text-yellow">
                   {ev.venue} · {ev.address}
                 </p>
+                {ev.tickets ? (
                 <a
                   href={ev.tickets}
                   target="_blank"
@@ -57,6 +67,7 @@ function EventPage() {
                 >
                   Tickets →
                 </a>
+                ) : null}
               </li>
             ))}
           </ul>
@@ -96,6 +107,38 @@ function EventPage() {
             </a>
           </div>
         </article>
+
+        {past.length ? (
+          <section id="archive" className="panel mt-8 p-6 sm:p-10">
+            <h2 className="font-display text-4xl uppercase">{t("event.archive")}</h2>
+            <ul className="mt-6 space-y-8">
+              {past.map((ev) => (
+                <li key={ev.id} className="border-t border-yellow/25 pt-4">
+                  <h3 className="font-display text-xl uppercase tracking-[0.08em] text-fg sm:text-2xl">
+                    {eventLine(ev)}
+                  </h3>
+                  <p className="mt-1 text-xs uppercase tracking-[0.14em] text-muted">
+                    {ev.venue}
+                  </p>
+                  {photos[ev.id]?.length ? (
+                    <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                      {photos[ev.id].map((id, i) => (
+                        <a key={id} href={`/api/photo/${id}`} target="_blank" rel="noopener">
+                          <img
+                            src={`/api/photo/${id}`}
+                            alt={`${t("event.photos")} ${i + 1} — ${ev.city}`}
+                            loading="lazy"
+                            className="aspect-square w-full border border-yellow/25 object-cover"
+                          />
+                        </a>
+                      ))}
+                    </div>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
       </main>
     </SiteShell>
   );

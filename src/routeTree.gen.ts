@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AftercareRouteImport } from './routes/aftercare'
 import { Route as BookRouteImport } from './routes/book'
 import { Route as DesignsRouteImport } from './routes/designs'
@@ -21,10 +22,17 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiDesignImageIdRouteImport } from './routes/api/design-image/$id'
+import { Route as ApiPhotoIdRouteImport } from './routes/api/photo/$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AftercareRoute = AftercareRouteImport.update({
@@ -82,9 +90,20 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiDesignImageIdRoute = ApiDesignImageIdRouteImport.update({
+  id: '/api/design-image/$id',
+  path: '/api/design-image/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPhotoIdRoute = ApiPhotoIdRouteImport.update({
+  id: '/api/photo/$id',
+  path: '/api/photo/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/aftercare': typeof AftercareRoute
   '/book': typeof BookRoute
   '/designs': typeof DesignsRoute
@@ -96,9 +115,12 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/design-image/$id': typeof ApiDesignImageIdRoute
+  '/api/photo/$id': typeof ApiPhotoIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/aftercare': typeof AftercareRoute
   '/book': typeof BookRoute
   '/designs': typeof DesignsRoute
@@ -110,10 +132,13 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/design-image/$id': typeof ApiDesignImageIdRoute
+  '/api/photo/$id': typeof ApiPhotoIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/aftercare': typeof AftercareRoute
   '/book': typeof BookRoute
   '/designs': typeof DesignsRoute
@@ -125,11 +150,14 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/design-image/$id': typeof ApiDesignImageIdRoute
+  '/api/photo/$id': typeof ApiPhotoIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/aftercare'
     | '/book'
     | '/designs'
@@ -141,9 +169,12 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/terms'
     | '/api/auth/$'
+    | '/api/design-image/$id'
+    | '/api/photo/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin'
     | '/aftercare'
     | '/book'
     | '/designs'
@@ -155,9 +186,12 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/terms'
     | '/api/auth/$'
+    | '/api/design-image/$id'
+    | '/api/photo/$id'
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/aftercare'
     | '/book'
     | '/designs'
@@ -169,10 +203,13 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/terms'
     | '/api/auth/$'
+    | '/api/design-image/$id'
+    | '/api/photo/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
   AftercareRoute: typeof AftercareRoute
   BookRoute: typeof BookRoute
   DesignsRoute: typeof DesignsRoute
@@ -184,6 +221,8 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiDesignImageIdRoute: typeof ApiDesignImageIdRoute
+  ApiPhotoIdRoute: typeof ApiPhotoIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -193,6 +232,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/aftercare': {
@@ -272,11 +318,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/design-image/$id': {
+      id: '/api/design-image/$id'
+      path: '/api/design-image/$id'
+      fullPath: '/api/design-image/$id'
+      preLoaderRoute: typeof ApiDesignImageIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/photo/$id': {
+      id: '/api/photo/$id'
+      path: '/api/photo/$id'
+      fullPath: '/api/photo/$id'
+      preLoaderRoute: typeof ApiPhotoIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
   AftercareRoute: AftercareRoute,
   BookRoute: BookRoute,
   DesignsRoute: DesignsRoute,
@@ -288,6 +349,8 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiDesignImageIdRoute: ApiDesignImageIdRoute,
+  ApiPhotoIdRoute: ApiPhotoIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

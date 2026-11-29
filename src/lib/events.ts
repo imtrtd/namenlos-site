@@ -4,52 +4,44 @@ export const NAMENLOS_IG = "https://instagram.com/namenlos_tattoo";
 
 export type TourEvent = {
   id: string;
-  line: string;
+  /** yyyy-mm-dd */
+  date: string;
   city: string;
   venue: string;
   address: string;
-  date: string;
   tickets: string;
 };
 
-export const EVENTS: TourEvent[] = [
+/** Used only while the database is not configured or unreachable. */
+export const FALLBACK_EVENTS: TourEvent[] = [
   {
     id: "berlin-2410",
-    line: "2026 · BERLIN · 24.10",
+    date: "2026-10-24",
     city: "Berlin",
     venue: "Alte Münze",
     address: "Molkenmarkt 2, 10179 Berlin-Mitte",
-    date: "24.10.2026",
     tickets: "https://www.eventim-light.com/de/a/66cee86e5f95d22f84e3da80/e/69a9873290e1773b39932a11",
   },
   {
     id: "leipzig-0711",
-    line: "2026 · LEIPZIG · 07.11",
+    date: "2026-11-07",
     city: "Leipzig",
     venue: "Westhafen",
     address: "Ernst-Keil-Str. 16, 04179 Leipzig",
-    date: "07.11.2026",
     tickets: "https://www.eventim-light.com/de/a/66cee86e5f95d22f84e3da80/e/6936f25445b22c71e0e921f1",
   },
   {
     id: "nuernberg-2011",
-    line: "2026 · NÜRNBERG · 20.11",
+    date: "2026-11-20",
     city: "Nürnberg",
     venue: "Die Rakete",
     address: "Vogelweiherstr. 64, 90441 Nürnberg",
-    date: "20.11.2026",
     tickets: "https://www.eventim-light.com/de/a/66cee86e5f95d22f84e3da80/e/695bc5c398cc126ea2638447",
   },
 ];
 
-/** "dd.mm.yyyy" → event day as yyyy-mm-dd (for string comparison). */
-function dayKey(date: string): string {
-  const [d, m, y] = date.split(".");
-  return `${y}-${m}-${d}`;
-}
-
-/** Today in Berlin as yyyy-mm-dd, so an event stays listed through its own day. */
-function todayKey(now: Date): string {
+/** Today in Berlin as yyyy-mm-dd, so an event stays "upcoming" through its own day. */
+export function todayKey(now: Date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "Europe/Berlin",
     year: "numeric",
@@ -58,10 +50,18 @@ function todayKey(now: Date): string {
   }).format(now);
 }
 
-/** Events that have not happened yet, soonest first. Past dates drop off automatically. */
-export function upcomingEvents(now: Date = new Date()): TourEvent[] {
+export function upcomingEvents(events: TourEvent[], now?: Date): TourEvent[] {
   const today = todayKey(now);
-  return EVENTS.filter((ev) => dayKey(ev.date) >= today).sort((a, b) =>
-    dayKey(a.date).localeCompare(dayKey(b.date)),
-  );
+  return events.filter((e) => e.date >= today).sort((a, b) => a.date.localeCompare(b.date));
+}
+
+export function pastEvents(events: TourEvent[], now?: Date): TourEvent[] {
+  const today = todayKey(now);
+  return events.filter((e) => e.date < today).sort((a, b) => b.date.localeCompare(a.date));
+}
+
+/** "2026 · BERLIN · 24.10" */
+export function eventLine(e: TourEvent): string {
+  const [y, m, d] = e.date.split("-");
+  return `${y} · ${e.city.toUpperCase()} · ${d}.${m}`;
 }

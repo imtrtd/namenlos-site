@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /login
+Disallow: /admin
 Disallow: /api/
 
 Sitemap: https://namenlos.tattoo/sitemap.xml
