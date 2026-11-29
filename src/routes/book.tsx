@@ -47,7 +47,7 @@ function Book() {
       : search.ref
         ? `Similar to ${search.ref}`
         : search.event
-          ? "Blackout Yard walk-in / slot"
+          ? "KINKY ON · guest slot"
           : "",
     date: "",
     time: "",

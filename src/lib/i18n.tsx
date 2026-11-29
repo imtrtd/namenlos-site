@@ -47,7 +47,7 @@ const dict: Record<Lang, Dict> = {
     "hero.lead":
       "Custom. Fine line. Lettering. Raw graphic. No compromise — from statement pieces to lines that still hit.",
     "hero.book": "Book a session",
-    "hero.event": "KINKY ON · Berlin 24.10",
+    "hero.event": "KINKY ON · Nürnberg 20.11",
     "status.open": "Appointments: open",
     "about.h": "About",
     "about.p1":
@@ -60,6 +60,7 @@ const dict: Record<Lang, Dict> = {
     "badge.from": "From 70€",
     "event.kicker": "Upcoming · KINKY ON",
     "event.h": "KINKY ON",
+    "event.none": "No upcoming dates right now — follow @namenlos_tattoo for the next tour.",
     "event.sub": "Guest tattoo · KINKY ON tour",
     "event.when": "24.10 · 07.11 · 20.11",
     "event.where": "Berlin · Leipzig · Nürnberg",
@@ -190,7 +191,7 @@ const dict: Record<Lang, Dict> = {
     "hero.lead":
       "Custom. Fine line. Lettering. Rohe Grafik. Kein Kompromiss — von Statement-Stücken bis zu Linien, die sitzen.",
     "hero.book": "Termin anfragen",
-    "hero.event": "KINKY ON · Berlin 24.10",
+    "hero.event": "KINKY ON · Nürnberg 20.11",
     "status.open": "Termine: offen",
     "about.h": "Über mich",
     "about.p1":
@@ -203,6 +204,7 @@ const dict: Record<Lang, Dict> = {
     "badge.from": "Ab 70€",
     "event.kicker": "Demnächst · KINKY ON",
     "event.h": "KINKY ON",
+    "event.none": "Gerade keine Termine — folge @namenlos_tattoo für die nächste Tour.",
     "event.sub": "Guest tattoo · KINKY ON tour",
     "event.when": "24.10 · 07.11 · 20.11",
     "event.where": "Berlin · Leipzig · Nürnberg",
@@ -332,7 +334,7 @@ const dict: Record<Lang, Dict> = {
     "hero.lead":
       "Custom. Fine line. Lettering. Сырая графика. Без компромиссов — от statement-работ до точных линий.",
     "hero.book": "Записаться",
-    "hero.event": "KINKY ON · Berlin 24.10",
+    "hero.event": "KINKY ON · Nürnberg 20.11",
     "status.open": "Запись: открыта",
     "about.h": "Обо мне",
     "about.p1":
@@ -345,6 +347,7 @@ const dict: Record<Lang, Dict> = {
     "badge.from": "От 70€",
     "event.kicker": "Скоро · KINKY ON",
     "event.h": "KINKY ON",
+    "event.none": "Ближайших дат пока нет — следи за @namenlos_tattoo, чтобы не пропустить следующий тур.",
     "event.sub": "Guest tattoo · KINKY ON tour",
     "event.when": "24.10 · 07.11 · 20.11",
     "event.where": "Berlin · Leipzig · Nürnberg",
@@ -474,7 +477,7 @@ const dict: Record<Lang, Dict> = {
     "hero.lead":
       "Custom. Fine line. Lettering. Сира графіка. Без компромісів — від statement-робіт до точних ліній.",
     "hero.book": "Записатися",
-    "hero.event": "KINKY ON · Berlin 24.10",
+    "hero.event": "KINKY ON · Nürnberg 20.11",
     "status.open": "Запис: відкритий",
     "about.h": "Про мене",
     "about.p1":
@@ -487,6 +490,7 @@ const dict: Record<Lang, Dict> = {
     "badge.from": "Від 70€",
     "event.kicker": "Скоро · KINKY ON",
     "event.h": "KINKY ON",
+    "event.none": "Найближчих дат поки немає — стеж за @namenlos_tattoo, щоб не пропустити наступний тур.",
     "event.sub": "Guest tattoo · KINKY ON tour",
     "event.when": "24.10 · 07.11 · 20.11",
     "event.where": "Berlin · Leipzig · Nürnberg",

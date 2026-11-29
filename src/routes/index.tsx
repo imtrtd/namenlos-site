@@ -4,7 +4,7 @@ import { MediaImg } from "@/components/media-img";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { FLASH, WORKS } from "@/lib/catalog";
 import { SITE } from "@/lib/site";
-import { EVENTS, KINKY_IG, KINKY_WEB, NAMENLOS_IG } from "@/lib/events";
+import { upcomingEvents, KINKY_IG, KINKY_WEB, NAMENLOS_IG } from "@/lib/events";
 
 export const Route = createFileRoute("/")({
   component: Home,
@@ -17,6 +17,7 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   const { t, lang } = useI18n();
+  const upcoming = upcomingEvents();
   const previewFlash = FLASH.slice(0, 6);
   const previewWorks = WORKS.slice(0, 6);
 
@@ -92,7 +93,10 @@ function Home() {
               </h3>
               <p className="font-display text-xl uppercase text-yellow">{t("event.sub")}</p>
               <ul className="mt-5 space-y-2">
-                {EVENTS.map((ev) => (
+                {upcoming.length === 0 ? (
+              <li className="text-sm text-muted">{t("event.none")}</li>
+            ) : null}
+            {upcoming.map((ev) => (
                   <li key={ev.id}>
                     <a
                       href={ev.tickets}

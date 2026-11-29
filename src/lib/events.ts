@@ -41,3 +41,27 @@ export const EVENTS: TourEvent[] = [
     tickets: "https://www.eventim-light.com/de/a/66cee86e5f95d22f84e3da80/e/695bc5c398cc126ea2638447",
   },
 ];
+
+/** "dd.mm.yyyy" → event day as yyyy-mm-dd (for string comparison). */
+function dayKey(date: string): string {
+  const [d, m, y] = date.split(".");
+  return `${y}-${m}-${d}`;
+}
+
+/** Today in Berlin as yyyy-mm-dd, so an event stays listed through its own day. */
+function todayKey(now: Date): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Berlin",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+}
+
+/** Events that have not happened yet, soonest first. Past dates drop off automatically. */
+export function upcomingEvents(now: Date = new Date()): TourEvent[] {
+  const today = todayKey(now);
+  return EVENTS.filter((ev) => dayKey(ev.date) >= today).sort((a, b) =>
+    dayKey(a.date).localeCompare(dayKey(b.date)),
+  );
+}
