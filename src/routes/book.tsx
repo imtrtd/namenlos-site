@@ -36,6 +36,7 @@ function Book() {
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState<string | null>(null);
   const [delivered, setDelivered] = useState(false);
+  const [saved, setSaved] = useState(false);
   const [form, setForm] = useState({
     name: "",
     contact: "",
@@ -115,6 +116,7 @@ function Book() {
     try {
       const res = await submitBooking({ data: payload });
       setDelivered(res.delivered);
+      setSaved(!res.skipped);
     } catch (e) {
       const msg = e instanceof Error ? e.message : "";
       if (msg && !msg.includes("{") && !msg.includes("too_small")) {
@@ -150,7 +152,9 @@ function Book() {
 
         {done && igHref ? (
           <div className="panel mt-8 p-6">
-            <h2 className="font-display text-2xl uppercase text-yellow">{t("book.ok")}</h2>
+            <h2 className="font-display text-2xl uppercase text-yellow">
+              {t(delivered ? "book.sent" : saved ? "book.ok" : "book.fail")}
+            </h2>
             {delivered ? null : (
               <a
                 href={igHref}
