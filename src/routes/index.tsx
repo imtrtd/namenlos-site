@@ -2,6 +2,7 @@ import { createFileRoute, Link, useLoaderData } from "@tanstack/react-router";
 import { pageHead, BUSINESS_JSON_LD } from "@/lib/seo";
 import { SiteShell } from "@/components/site-shell";
 import { MediaImg } from "@/components/media-img";
+import { SprayTitle } from "@/components/spray-title";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { WORKS, type FlashItem } from "@/lib/catalog";
 import { SITE } from "@/lib/site";
@@ -32,14 +33,17 @@ function Home() {
   return (
     <SiteShell>
       <main>
-        <section className="relative mx-auto grid max-w-6xl items-center gap-8 px-5 py-10 sm:py-16 lg:grid-cols-[1.05fr_0.95fr]">
+        <section className="relative mx-auto grid max-w-6xl items-center gap-8 overflow-x-clip px-5 py-10 sm:py-16 lg:grid-cols-[1.05fr_0.95fr]">
           <div>
             <p className="eyebrow">{t("hero.kicker")}</p>
-            <h1 className="mt-3 font-display text-5xl uppercase leading-[0.88] tracking-wide text-fg sm:text-7xl lg:text-8xl">
+            <SprayTitle
+              text={`${t("hero.title1")} ${t("hero.title2")}`}
+              className="mt-3 font-display text-5xl uppercase leading-[0.88] tracking-wide text-fg sm:text-7xl lg:text-8xl"
+            >
               {t("hero.title1")}
               <br />
               <em className="not-italic text-yellow">{t("hero.title2")}</em>
-            </h1>
+            </SprayTitle>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
               {t("hero.lead")}
             </p>

@@ -348,3 +348,24 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Hero title painted by <SprayTitle>. Hidden until painted; the delayed
+   animation reveals it anyway if scripts never run. */
+.spray-title:not([data-spray="done"]) {
+  opacity: 0;
+  animation: spray-fallback 0s 4s forwards;
+}
+.spray-title[data-spray="painting"] {
+  animation: none;
+}
+@keyframes spray-fallback {
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spray-title:not([data-spray="done"]) {
+    opacity: 1;
+    animation: none;
+  }
+}
