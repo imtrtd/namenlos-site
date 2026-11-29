@@ -358,14 +358,280 @@
 .spray-title[data-spray="painting"] {
   animation: none;
 }
+/* The WebGL letters are on screen: keep the real ones invisible but readable. */
+.spray-title[data-spray="gl"] {
+  opacity: 0;
+  animation: none;
+}
 @keyframes spray-fallback {
   to {
     opacity: 1;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .spray-title:not([data-spray="done"]) {
+  .spray-title:not([data-spray="done"]):not([data-spray="gl"]) {
     opacity: 1;
     animation: none;
   }
+}
+
+/* Site motion (src/lib/motion.ts). */
+.reveal {
+  opacity: 0;
+  transform: perspective(900px) translateY(36px) rotateX(14deg) scale(0.97);
+  transition:
+    opacity 0.7s ease,
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+main .card,
+main .event-feature {
+  position: relative;
+}
+.is-tilted {
+  transform: perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) translateZ(14px);
+  transition: transform 0.12s ease-out;
+  box-shadow: 0 22px 44px rgb(0 0 0 / 0.55);
+  z-index: 2;
+}
+.is-tilted::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--glare-x) var(--glare-y),
+    rgb(255 236 160 / 0.22),
+    transparent 55%
+  );
+}
+.btn {
+  position: relative;
+  overflow: hidden;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .btn::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 -60%;
+    width: 40%;
+    background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.45), transparent);
+    transform: skewX(-18deg);
+    transition: left 0.5s ease;
+    pointer-events: none;
+  }
+  .btn:hover::after {
+    left: 120%;
+  }
+}
+::view-transition-old(root) {
+  animation: page-out 0.22s ease both;
+}
+::view-transition-new(root) {
+  animation: page-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+
+/* Tilted or rising blocks must never cause sideways scrolling. */
+.site-shell {
+  overflow-x: clip;
+}
+
+/* ---------- Punk zine layer (off on /book and /admin via .punk) ---------- */
+.punk {
+  --pink: #ff2d6f;
+  --paper: #e9e2d0;
+}
+/* Photocopier grain over everything. */
+.punk::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.14;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.punk .eyebrow {
+  display: inline-block;
+  font-family: "Permanent Marker", var(--font-sans);
+  font-weight: 400;
+  font-size: 0.85rem;
+  color: #0a0a0a;
+  background: var(--color-yellow);
+  padding: 0.45rem 0.8rem;
+  transform: rotate(-1.6deg);
+  clip-path: polygon(0 8%, 4% 0, 97% 6%, 100% 0, 98% 52%, 100% 94%, 93% 100%, 3% 92%, 0 100%, 2% 48%);
+}
+/* Section headings: ransom-note cut-outs with a misprinted pink offset. */
+.punk main h2 {
+  text-shadow:
+    3px 3px 0 var(--pink),
+    -1px -1px 0 #000;
+  letter-spacing: 0.04em;
+}
+.punk main section > div > h2,
+.punk main h2.text-5xl {
+  display: inline-block;
+  transform: rotate(-1.5deg);
+}
+/* Cards pinned up crooked, held with tape. */
+.punk main .card {
+  border: 2px solid var(--paper);
+  box-shadow: 6px 7px 0 #000;
+  rotate: -0.7deg;
+}
+.punk main .card:nth-child(2n) {
+  rotate: 0.9deg;
+}
+.punk main .card:nth-child(3n) {
+  border-color: var(--color-yellow);
+  rotate: -1.3deg;
+}
+.punk main article.card::before {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: -10px;
+  left: 50%;
+  width: 92px;
+  height: 24px;
+  translate: -50% 0;
+  rotate: -4deg;
+  background: repeating-linear-gradient(90deg, rgb(214 196 140 / 0.82) 0 7px, rgb(226 210 158 / 0.82) 7px 9px);
+  clip-path: polygon(0 12%, 6% 0, 12% 14%, 100% 0, 95% 36%, 100% 62%, 94% 100%, 6% 88%, 0 100%, 5% 56%);
+}
+.punk main article.card:nth-child(2n)::before {
+  rotate: 5deg;
+  left: 34%;
+}
+.punk .media-image {
+  filter: grayscale(0.85) contrast(1.18);
+}
+.punk .group:hover .media-image,
+.punk .group:focus-within .media-image,
+.punk .group.is-lit .media-image {
+  filter: none;
+}
+.punk .btn,
+.punk .site-header a[href="/book"] {
+  clip-path: polygon(0 6%, 3% 0, 52% 5%, 98% 0, 100% 14%, 97% 54%, 100% 96%, 94% 100%, 46% 94%, 4% 100%, 0 86%, 2% 44%);
+}
+.punk .btn-primary {
+  box-shadow: inset 0 -4px 0 var(--pink);
+}
+.punk .btn-outline {
+  box-shadow: inset 0 -4px 0 var(--color-yellow);
+}
+/* Torn paper edges on full-width bands. */
+.punk .band {
+  border: 0;
+  padding-block: 0.6rem;
+  clip-path: polygon(0 14%, 4% 0, 11% 12%, 19% 2%, 27% 14%, 38% 4%, 47% 13%, 58% 1%, 66% 12%, 77% 3%, 86% 15%, 93% 2%, 100% 11%, 100% 88%, 92% 100%, 83% 87%, 72% 98%, 61% 86%, 52% 99%, 41% 88%, 30% 100%, 21% 86%, 12% 97%, 5% 85%, 0 96%);
+  background-color: rgb(0 0 0 / 0.94);
+}
+.punk-sticker {
+  position: absolute;
+  z-index: 5;
+  right: -0.5rem;
+  bottom: 3.5rem;
+  display: grid;
+  place-items: center;
+  width: 7.5rem;
+  aspect-ratio: 1;
+  padding: 0.8rem;
+  border-radius: 50%;
+  text-align: center;
+  font: 400 1.25rem/1 "Permanent Marker", var(--font-sans);
+  text-transform: uppercase;
+  color: #0a0a0a;
+  background: var(--color-yellow);
+  box-shadow: 0 0 0 4px #0a0a0a, 0 0 0 7px var(--pink), 0 14px 26px rgb(0 0 0 / 0.5);
+  rotate: -12deg;
+}
+*:has(> .punk-sticker) {
+  position: relative;
+}
+/* Two crossed tapes of slogans. */
+.tapes {
+  position: relative;
+  height: 9.5rem;
+  overflow: hidden;
+}
+.tape {
+  position: absolute;
+  left: -6%;
+  width: 112%;
+  display: flex;
+  overflow: hidden;
+  white-space: nowrap;
+  padding-block: 0.65rem;
+  font: 400 1.15rem/1.2 "Permanent Marker", var(--font-sans);
+  text-transform: uppercase;
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.55);
+}
+.tape-a {
+  top: 2.1rem;
+  rotate: -2.6deg;
+  color: #0a0a0a;
+  background: var(--color-yellow);
+  z-index: 2;
+}
+.tape-b {
+  top: 4.1rem;
+  rotate: 2.2deg;
+  color: #0a0a0a;
+  background: #ff2d6f;
+}
+.tape > span {
+  flex: none;
+  padding-right: 1.5rem;
+  animation: tape-run 34s linear infinite;
+}
+.tape-b > span {
+  animation-direction: reverse;
+  animation-duration: 42s;
+}
+@keyframes tape-run {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tape > span {
+    animation: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .punk .eyebrow {
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+  }
+}
+.punk main h1:not(.spray-title) {
+  text-shadow:
+    4px 4px 0 var(--pink),
+    -1px -1px 0 #000;
 }
