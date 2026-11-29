@@ -1,13 +1,22 @@
 import { useEffect, useRef, useState } from "react";
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteShell } from "@/components/site-shell";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
+const SEO = pageHead(
+  "/lettering",
+  "Lettering Lab — preview tattoo lettering · NAMENLOS",
+  "Type your words and preview them in tattoo lettering styles: gothic, script, graffiti and more. Free tool by NAMENLOS.",
+);
+
 export const Route = createFileRoute("/lettering")({
   component: Lettering,
   head: () => ({
+    meta: SEO.meta,
     links: [
+      ...SEO.links,
       {
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Special+Elite&family=UnifrakturMaguntia&family=Marck+Script&family=Russo+One&family=Yanone+Kaffeesatz:wght@600;700&family=Metal+Mania&family=Permanent+Marker&display=swap",

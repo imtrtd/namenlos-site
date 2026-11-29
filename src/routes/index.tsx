@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { pageHead, BUSINESS_JSON_LD } from "@/lib/seo";
 import { SiteShell } from "@/components/site-shell";
 import { MediaImg } from "@/components/media-img";
 import { useI18n, type Lang } from "@/lib/i18n";
@@ -8,11 +9,18 @@ import { EVENTS, KINKY_IG, KINKY_WEB, NAMENLOS_IG } from "@/lib/events";
 
 export const Route = createFileRoute("/")({
   component: Home,
-  head: () => ({
-    links: [
-      { rel: "preload", href: "/images/author.jpg", as: "image" },
-    ],
-  }),
+  head: () => {
+    const seo = pageHead(
+      "/",
+      "NAMENLOS — fine line & lettering tattoo in Nuremberg · Viktoriia",
+      "Custom tattoo by Viktoriia in Nuremberg (Nürnberg) and Kyiv: fine line, lettering, graphic. Ready designs from 80€. Book online or via Instagram.",
+    );
+    return {
+      ...seo,
+      links: [...seo.links, { rel: "preload", href: "/images/author.jpg", as: "image" }],
+      scripts: [{ type: "application/ld+json", children: BUSINESS_JSON_LD }],
+    };
+  },
 });
 
 function Home() {

@@ -1,10 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { pageHead } from "@/lib/seo";
 import { SiteShell } from "@/components/site-shell";
 import { useI18n } from "@/lib/i18n";
 import { SITE } from "@/lib/site";
 import { EVENTS, KINKY_IG, KINKY_WEB, NAMENLOS_IG } from "@/lib/events";
 
-export const Route = createFileRoute("/event")({ component: EventPage });
+export const Route = createFileRoute("/event")({
+  head: () =>
+    pageHead(
+      "/event",
+      "KINKY ON tour — guest tattoo dates · NAMENLOS",
+      "NAMENLOS as guest tattoo artist on the KINKY ON tour: dates, venues and tickets.",
+    ),
+  component: EventPage,
+});
 
 function EventPage() {
   const { t } = useI18n();

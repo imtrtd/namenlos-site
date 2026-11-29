@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { SiteShell } from "@/components/site-shell";
@@ -17,6 +18,12 @@ type Search = {
 };
 
 export const Route = createFileRoute("/book")({
+  head: () =>
+    pageHead(
+      "/book",
+      "Book a tattoo · NAMENLOS Nuremberg",
+      "Request a tattoo session with Viktoriia: idea, placement, size and dates. Reply usually within 1–2 days.",
+    ),
   validateSearch: (s: Record<string, unknown>): Search => ({
     type: s.type === "org" ? "org" : s.type === "private" ? "private" : undefined,
     design: typeof s.design === "string" ? s.design : undefined,
