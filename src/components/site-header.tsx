@@ -3,7 +3,6 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { LANGS, useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { AuthSlot } from "@/components/auth-slot";
 
 const NAV = [
   { to: "/", key: "nav.site", match: "/" },
@@ -77,7 +76,6 @@ export function SiteHeader() {
               </button>
             ))}
           </div>
-          <AuthSlot />
           <Link
             to="/book"
             className="inline-flex h-9 items-center bg-yellow px-3 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-ink no-underline hover:bg-yellow-hot"

@@ -1,9 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { pageHead } from "@/lib/seo";
 import { GROK_PROVIDERS, authEnabled, signIn } from "@/lib/auth/client";
 import { SiteShell } from "@/components/site-shell";
 import { useI18n } from "@/lib/i18n";
 
-export const Route = createFileRoute("/login")({ component: Login });
+export const Route = createFileRoute("/login")({
+  head: () =>
+    pageHead(
+      "/login",
+      "Sign in · NAMENLOS",
+      "Sign in to NAMENLOS.",
+      { noindex: true },
+    ),
+  component: Login,
+});
 
 function Login() {
   const { t } = useI18n();

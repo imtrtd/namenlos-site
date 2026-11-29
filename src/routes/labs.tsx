@@ -1,8 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { pageHead } from "@/lib/seo";
 import { SiteShell } from "@/components/site-shell";
 import { useI18n } from "@/lib/i18n";
 
-export const Route = createFileRoute("/labs")({ component: Labs });
+export const Route = createFileRoute("/labs")({
+  head: () =>
+    pageHead(
+      "/labs",
+      "Labs · NAMENLOS",
+      "Free tools for tattoo ideas by NAMENLOS, including the Lettering Lab.",
+    ),
+  component: Labs,
+});
 
 function Labs() {
   const { t } = useI18n();

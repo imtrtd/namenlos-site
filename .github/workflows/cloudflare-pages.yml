@@ -37,6 +37,11 @@ jobs:
           else
             echo "enabled=true" >> "$GITHUB_OUTPUT"
           fi
+      - name: Apply database migrations
+        if: github.event_name != 'pull_request'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: node scripts/migrate.mjs
       - name: Deploy to Cloudflare Pages
         if: steps.guard.outputs.enabled == 'true' && github.event_name != 'pull_request'
         uses: cloudflare/wrangler-action@v3

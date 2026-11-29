@@ -5,22 +5,15 @@ import { auth } from "@/lib/auth/server";
 const AUTH_UNAVAILABLE =
   "DATABASE_URL is not set. Sign-in is unavailable until Postgres is configured on this host.";
 
-function readDatabaseUrl(): string | undefined {
-  try {
-    const value = process.env.DATABASE_URL?.trim();
-    return value ? value : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 function unavailable(message: string): Response {
   return Response.json({ error: message }, { status: 503 });
 }
 
 async function handle(request: Request): Promise<Response> {
   const path = new URL(request.url).pathname;
-  if (!readDatabaseUrl() && isServerlessHost()) {
+  // The platform's broker sign-in does not work on this domain (the studio uses
+  // /admin), and its pooled database client cannot be reused across Workers requests.
+  if (isServerlessHost()) {
     // Session polls run on every page. Answer "signed out" so the shell
     // renders; sign-in itself still needs Postgres.
     if (request.method === "GET" && path.endsWith("/get-session")) {

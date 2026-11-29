@@ -157,6 +157,12 @@ export default defineConfig(({ command, isPreview }) => ({
             // Response headers for all routes. Nitro writes
             // them into dist/_headers for Cloudflare Pages.
             routeRules: {
+              "/admin": {
+                headers: { "Cache-Control": "no-store", "X-Frame-Options": "DENY" },
+              },
+              "/fonts/files/**": {
+                headers: { "Cache-Control": "public, max-age=31536000, immutable" },
+              },
               "/**": {
                 headers: {
                   "X-Content-Type-Options": "nosniff",

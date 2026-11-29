@@ -76,6 +76,29 @@ function toSql(run: Run): Sql {
   return sql;
 }
 
+/**
+ * Cloudflare Workers forbid reusing a TCP socket across requests, so a shared
+ * Pool fails or hangs from the second request on. Open one client per query.
+ */
+async function createWorkerSql(connectionString: string): Promise<Sql> {
+  const { Client, types } = await import("pg");
+  types.setTypeParser(OID_INT8, Number);
+  types.setTypeParser(OID_DATE, identity);
+  types.setTypeParser(OID_INTERVAL, identity);
+  return toSql(async <T>(text: string, params: unknown[]) => {
+    const client = new Client({ connectionString, connectionTimeoutMillis: 5000 });
+    await client.connect();
+    try {
+      const res = await client.query(text, params);
+      return res.rows as T[];
+    } finally {
+      // Not awaited: the result is already here; waiting for the server to close
+      // the socket hung the request against a local Postgres-compatible server.
+      void client.end().catch(() => undefined);
+    }
+  });
+}
+
 function createNeonSql(connectionString: string): Promise<Sql> {
   globalRef.__pgSqlPromise__ ??= (async () => {
     const { Pool, types } = await import("pg");
@@ -154,7 +177,11 @@ async function createSql(connectionString: string | undefined): Promise<Sql> {
         "or a server route loader, never from client code.",
     );
   }
-  if (connectionString) return createNeonSql(connectionString);
+  if (connectionString) {
+    return serverlessHost || isServerlessHost()
+      ? createWorkerSql(connectionString)
+      : createNeonSql(connectionString);
+  }
   if (serverlessHost || isServerlessHost()) {
     throw new Error(
       "DATABASE_URL is not set. Booking storage is unavailable until Postgres is configured on this host.",

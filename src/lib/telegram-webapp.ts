@@ -47,6 +47,14 @@ export function useTelegramWebApp() {
       boot();
       return;
     }
+    // Only load Telegram's script inside a Telegram mini app; ordinary visitors
+    // must not be sent to telegram.org. The launch data arrives in the URL hash.
+    const insideTelegram =
+      window.location.hash.includes("tgWebApp") ||
+      "TelegramWebviewProxy" in window ||
+      window.sessionStorage.getItem("tg_mini") === "1";
+    if (!insideTelegram) return;
+    window.sessionStorage.setItem("tg_mini", "1");
     const script = document.createElement("script");
     script.src = "https://telegram.org/js/telegram-web-app.js";
     script.async = true;

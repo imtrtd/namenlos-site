@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { pageHead } from "@/lib/seo";
+import { createFileRoute, Link, useLoaderData } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { SiteShell } from "@/components/site-shell";
 import { useI18n } from "@/lib/i18n";
-import { FLASH } from "@/lib/catalog";
 import { submitBooking, buildTelegramText, type BookingInput } from "@/lib/booking";
 import { SITE } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -14,14 +14,22 @@ type Search = {
   design?: string;
   ref?: string;
   event?: string;
+  idea?: string;
 };
 
 export const Route = createFileRoute("/book")({
+  head: () =>
+    pageHead(
+      "/book",
+      "Book a tattoo · NAMENLOS Nuremberg",
+      "Request a tattoo session with Viktoriia: idea, placement, size and dates. Reply usually within 1–2 days.",
+    ),
   validateSearch: (s: Record<string, unknown>): Search => ({
     type: s.type === "org" ? "org" : s.type === "private" ? "private" : undefined,
     design: typeof s.design === "string" ? s.design : undefined,
     ref: typeof s.ref === "string" ? s.ref : undefined,
     event: typeof s.event === "string" ? s.event : undefined,
+    idea: typeof s.idea === "string" ? s.idea.slice(0, 200) : undefined,
   }),
   component: Book,
 });
@@ -30,12 +38,13 @@ function Book() {
   const { t, lang } = useI18n();
   const { isMini, displayName, handle, close } = useTelegramWebApp();
   const search = Route.useSearch();
-  const flash = FLASH.find((d) => d.id === search.design);
+  const flash = useLoaderData({ from: "__root__" }).designs.find((d) => d.id === search.design);
   const [step, setStep] = useState(1);
   const [kind, setKind] = useState<"private" | "org">(search.type === "org" ? "org" : "private");
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState<string | null>(null);
   const [delivered, setDelivered] = useState(false);
+  const [saved, setSaved] = useState(false);
   const [form, setForm] = useState({
     name: "",
     contact: "",
@@ -44,10 +53,12 @@ function Book() {
     size: "",
     idea: flash
       ? `${flash.title} · ${flash.style} · ${flash.price}`
-      : search.ref
+      : search.idea
+        ? search.idea
+        : search.ref
         ? `Similar to ${search.ref}`
         : search.event
-          ? "Blackout Yard walk-in / slot"
+          ? "KINKY ON · guest slot"
           : "",
     date: "",
     time: "",
@@ -115,6 +126,7 @@ function Book() {
     try {
       const res = await submitBooking({ data: payload });
       setDelivered(res.delivered);
+      setSaved(!res.skipped);
     } catch (e) {
       const msg = e instanceof Error ? e.message : "";
       if (msg && !msg.includes("{") && !msg.includes("too_small")) {
@@ -150,7 +162,9 @@ function Book() {
 
         {done && igHref ? (
           <div className="panel mt-8 p-6">
-            <h2 className="font-display text-2xl uppercase text-yellow">{t("book.ok")}</h2>
+            <h2 className="font-display text-2xl uppercase text-yellow">
+              {t(delivered ? "book.sent" : saved ? "book.ok" : "book.fail")}
+            </h2>
             {delivered ? null : (
               <a
                 href={igHref}

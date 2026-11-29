@@ -1,16 +1,26 @@
 import { useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { pageHead } from "@/lib/seo";
+import { createFileRoute, Link, useLoaderData } from "@tanstack/react-router";
 import { SiteShell } from "@/components/site-shell";
 import { MediaImg } from "@/components/media-img";
 import { useI18n, type Lang } from "@/lib/i18n";
-import { FLASH, WORKS } from "@/lib/catalog";
+import { WORKS } from "@/lib/catalog";
 import { SITE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/designs")({ component: Designs });
+export const Route = createFileRoute("/designs")({
+  head: () =>
+    pageHead(
+      "/designs",
+      "Ready tattoo designs · NAMENLOS Nuremberg",
+      "Flash and ready-to-tattoo designs by Viktoriia: fine line, graphic and lettering. Pick a design and request a slot in Nuremberg.",
+    ),
+  component: Designs,
+});
 
 function Designs() {
   const { t, lang } = useI18n();
+  const { designs } = useLoaderData({ from: "__root__" });
   const [tab, setTab] = useState<"designs" | "portfolio">("designs");
   const [lit, setLit] = useState<string | null>(null);
 
@@ -48,7 +58,7 @@ function Designs() {
 
         {tab === "designs" ? (
           <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3">
-            {FLASH.map((item) => {
+            {designs.map((item) => {
               const free = item.status === "available";
               return (
                 <article
