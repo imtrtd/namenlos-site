@@ -22,7 +22,7 @@ export const BUSINESS_JSON_LD = JSON.stringify({
   "@type": "TattooParlor",
   name: "NAMENLOS Tattoo",
   url: SITE.url,
-  image: `${SITE.url}/og.jpg?v=2`,
+  image: `${SITE.url}/og.jpg?v=3`,
   description:
     "Custom tattoo by Viktoriia: fine line, lettering and graphic. Nuremberg (Germany) and Kyiv (Ukraine).",
   founder: { "@type": "Person", name: SITE.artist },

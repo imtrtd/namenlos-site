@@ -19,7 +19,7 @@ export const Route = createFileRoute("/")({
     );
     return {
       ...seo,
-      links: [...seo.links, { rel: "preload", href: "/images/author.jpg", as: "image" }],
+      links: [...seo.links, { rel: "preload", href: "/images/artist.jpg", as: "image" }],
       scripts: [{ type: "application/ld+json", children: BUSINESS_JSON_LD }],
     };
   },
@@ -63,11 +63,11 @@ function Home() {
           <div className="relative max-w-md justify-self-end lg:max-w-none">
             <div className="tape-stripes absolute -left-3 top-8 hidden h-[calc(100%-4rem)] w-3 sm:block" />
             <MediaImg
-              src="/images/author.jpg"
-              alt="Viktoriia — NAMENLOS"
+              src="/images/artist.jpg"
+              alt="Viktoriia at work — NAMENLOS Tattoo"
               className="portrait-image w-full object-cover"
-              width={720}
-              height={900}
+              width={900}
+              height={1125}
               sizes="(min-width: 1024px) 480px, 92vw"
               priority
             />
