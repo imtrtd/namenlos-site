@@ -1,15 +1,12 @@
 /**
- * WebGL hero: an invisible 3D spray can paints the heading in raised, glossy paint, then
- * floats beside it. Loaded on demand (see components/spray-title.tsx).
+ * WebGL hero: the heading appears as if sprayed onto the wall, stroke by stroke,
+ * with overspray and drips. No can, no visible stream: only the paint.
+ * Loaded on demand (see components/spray-title.tsx).
  *
  * World units are CSS pixels on the z = 0 plane, with the origin at the centre
  * of the canvas, so the painted letters line up with the real DOM text.
  */
 import * as THREE from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { buildCan } from "./spray-can";
-
-export { CAN_FONTS } from "./spray-can";
 
 export type Glyph = { char: string; x: number; y: number; color: string };
 export type Line = { left: number; right: number; top: number; bottom: number; color: string };
@@ -23,8 +20,10 @@ export type Layout = {
 };
 
 const PAINT_SECONDS = 2.8;
-const FOV = 30;
-const PARTICLES = 900;
+/** After the last stroke, the coat evens out over this time. */
+const SETTLE_SECONDS = 0.7;
+/** Fresh paint dries from glossy to satin over about this time. */
+const DRY_SECONDS = 1.6;
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
@@ -65,14 +64,17 @@ const PAINT_VERTEX = /* glsl */ `
   }
 `;
 
-// Raised paint: a normal is derived from the blurred letter shape and lit from
-// the pointer; the coverage mask (where the can has sprayed) is broken up with noise.
+// Spray paint on a wall: the letters build up from speckled mist to solid
+// paint, with a rough edge and a ring of overspray specks around them. Fresh
+// paint has a wet sheen that dries to satin.
 const PAINT_FRAGMENT = /* glsl */ `
   uniform sampler2D uText;
   uniform sampler2D uMask;
   uniform vec2 uTexel;
   uniform vec2 uLight;
   uniform float uRatio;
+  uniform float uDone;
+  uniform float uWet;
   varying vec2 vUv;
 
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -82,68 +84,60 @@ const PAINT_FRAGMENT = /* glsl */ `
     return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x),
                mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
   }
-  float height(vec2 uv) {
-    float sum = texture2D(uText, uv).a * 2.0;
-    float r = 2.6 * uRatio;
+  // Letters averaged over a ring of radius r CSS pixels: premultiplied colour and alpha.
+  vec4 ring(vec2 uv, float r, float turn) {
+    vec4 sum = vec4(0.0);
     for (int i = 0; i < 8; i++) {
-      float a = float(i) * 0.7853981;
-      sum += texture2D(uText, uv + vec2(cos(a), sin(a)) * uTexel * r).a;
+      float a = float(i) * 0.7853982 + turn;
+      vec4 t = texture2D(uText, uv + vec2(cos(a), sin(a)) * uTexel * r * uRatio);
+      sum += vec4(t.rgb * t.a, t.a);
     }
-    return sum / 10.0;
+    return sum / 8.0;
   }
   void main() {
     vec4 tex = texture2D(uText, vUv);
-    vec2 px = vUv / uTexel / uRatio;
-    float grain = noise(px * 0.35) * 0.6 + noise(px * 1.3) * 0.4;
-    float cover = smoothstep(0.06, 0.5, texture2D(uMask, vUv).a + (grain - 0.5) * 0.28);
+    vec2 px = gl_FragCoord.xy / uRatio;
+    float fine = hash(floor(px));
+    float fine2 = hash(floor(px * 1.7) + 17.0);
+    float grain = noise(px * 0.08) * 0.6 + noise(px * 0.5) * 0.4;
+    float density = max(texture2D(uMask, vUv).a + (grain - 0.5) * 0.25, uDone);
 
-    // Drop shadow away from the light, lifting the letters off the wall.
-    vec2 away = (vUv - uLight) * 0.018;
-    float shadow = texture2D(uText, vUv + vec2(away.x, away.y) + vec2(-3.0, 6.0) * uTexel * uRatio).a;
-    shadow *= texture2D(uMask, vUv).a * 0.7 * (1.0 - tex.a);
+    // Body: soft, slightly ragged edge; thin coats look speckled.
+    float turn = fine * 6.2831853;
+    vec4 near = ring(vUv, 1.6, turn);
+    float soft = mix(tex.a, near.a, 0.5);
+    float edge = smoothstep(0.25, 0.75, soft + (fine - 0.5) * 0.35 + (grain - 0.5) * 0.2);
+    float body = edge * clamp(density * 1.7 - fine2 * 0.7, 0.0, 1.0);
 
-    float d = 2.0 * uRatio;
+    // Overspray: faint mist and fine specks fading away from the letters.
+    // Several rings, weaker further out, so the mist fades instead of ending in a line.
+    vec4 halo = vec4(0.0);
+    for (int k = 0; k < 4; k++) {
+      float f = float(k);
+      halo += ring(vUv, 3.5 + f * 3.5, turn + f) * (1.0 - f * 0.22);
+    }
+    halo /= 2.68;
+    float around = halo.a * (1.0 - edge) * min(density * 1.4, 1.0);
+    float spray = clamp(around * 0.14 + step(1.0 - around * 0.6, fine2) * 0.6, 0.0, 1.0);
+
+    vec3 base = tex.a > 0.01 ? tex.rgb
+      : near.a > 0.001 ? near.rgb / near.a
+      : halo.rgb / max(halo.a, 0.0001);
+
+    // Thin paint: a gentle relief, darker where the coat is heavier.
+    float d = 1.5 * uRatio;
     vec2 grad = vec2(
-      height(vUv + vec2(uTexel.x * d, 0)) - height(vUv - vec2(uTexel.x * d, 0)),
-      height(vUv + vec2(0, uTexel.y * d)) - height(vUv - vec2(0, uTexel.y * d))
+      texture2D(uText, vUv + vec2(uTexel.x * d, 0)).a - texture2D(uText, vUv - vec2(uTexel.x * d, 0)).a,
+      texture2D(uText, vUv + vec2(0, uTexel.y * d)).a - texture2D(uText, vUv - vec2(0, uTexel.y * d)).a
     );
-    vec3 normal = normalize(vec3(-grad * 2.4 + (grain - 0.5) * 0.12, 1.0));
-    vec3 light = normalize(vec3((uLight - vUv) * vec2(1.6, 1.0), 0.55));
+    vec3 normal = normalize(vec3(-grad * 0.6 + (grain - 0.5) * 0.15, 1.0));
+    vec3 light = normalize(vec3((uLight - vUv) * vec2(1.6, 1.0), 0.7));
     float diffuse = max(dot(normal, light), 0.0);
-    float spec = pow(max(dot(normal, normalize(light + vec3(0, 0, 1))), 0.0), 36.0);
-    vec3 paint = tex.rgb * (0.62 + 0.48 * diffuse) + vec3(spec * 0.55);
+    float spec = pow(max(dot(normal, normalize(light + vec3(0, 0, 1))), 0.0), 24.0);
+    vec3 paint = base * (0.84 + 0.2 * diffuse) * (0.93 + 0.07 * grain)
+      + vec3(spec * (0.05 + 0.35 * uWet) * body);
 
-    float alpha = tex.a * cover;
-    float total = alpha + shadow * (1.0 - alpha);
-    gl_FragColor = vec4(total > 0.0 ? paint * alpha / total : vec3(0), total);
-  }
-`;
-
-const DOT_VERTEX = /* glsl */ `
-  attribute float size;
-  attribute float alpha;
-  attribute vec3 tint;
-  uniform float uRatio;
-  uniform float uFocal;
-  varying float vAlpha;
-  varying vec3 vTint;
-  void main() {
-    vAlpha = alpha;
-    vTint = tint;
-    vec4 mv = modelViewMatrix * vec4(position, 1.0);
-    gl_PointSize = size * uRatio * uFocal / -mv.z;
-    gl_Position = projectionMatrix * mv;
-  }
-`;
-
-const DOT_FRAGMENT = /* glsl */ `
-  varying float vAlpha;
-  varying vec3 vTint;
-  void main() {
-    float d = length(gl_PointCoord - 0.5) * 2.0;
-    float a = smoothstep(1.0, 0.25, d) * vAlpha;
-    if (a < 0.01) discard;
-    gl_FragColor = vec4(vTint, a);
+    gl_FragColor = vec4(paint, max(body, spray * (1.0 - body)));
   }
 `;
 
@@ -156,36 +150,24 @@ export function createHeroScene(
 ): HeroScene {
   const { width, height, lines, glyphs, font } = layout;
   const ratio = Math.min(window.devicePixelRatio || 1, 1.75);
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true });
   renderer.setPixelRatio(ratio);
   renderer.setSize(width, height);
 
   const scene = new THREE.Scene();
-  const focal = height / 2 / Math.tan((FOV * Math.PI) / 360);
-  const camera = new THREE.PerspectiveCamera(FOV, width / height, 10, focal * 3);
-  camera.position.z = focal;
-  /** Canvas pixel coordinates (y down) to world coordinates. */
-  const world = (x: number, y: number, z = 0) => new THREE.Vector3(x - width / 2, height / 2 - y, z);
+  const camera = new THREE.OrthographicCamera(-width / 2, width / 2, height / 2, -height / 2, -1, 1);
 
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const environment = pmrem.fromScene(new RoomEnvironment(), 0.04);
-  scene.environment = environment.texture;
-  const key = new THREE.DirectionalLight(0xffffff, 1.5);
-  key.position.set(-1, 1, 1.4);
-  const rim = new THREE.DirectionalLight(0xff2d6f, 3.4);
-  rim.position.set(1.4, -0.3, -0.6);
-  const fill = new THREE.DirectionalLight(0xf5c518, 1.8);
-  fill.position.set(-1.6, -0.6, 0.2);
-  scene.add(key, rim, fill);
-
-  // Letters, drips and the sprayed coverage are drawn on 2D canvases.
+  // Letters and drips are drawn on one 2D canvas; where paint has landed, on another.
   const ink = layer(width, height, ratio);
-  ink.ctx.font = font;
-  ink.ctx.textBaseline = "alphabetic";
-  for (const g of glyphs) {
-    ink.ctx.fillStyle = g.color;
-    ink.ctx.fillText(g.char, g.x, g.y);
-  }
+  const drawLetters = () => {
+    ink.ctx.font = font;
+    ink.ctx.textBaseline = "alphabetic";
+    for (const g of glyphs) {
+      ink.ctx.fillStyle = g.color;
+      ink.ctx.fillText(g.char, g.x, g.y);
+    }
+  };
+  drawLetters();
   const mask = layer(width, height, 1);
   const inkMap = texture(ink.canvas);
   const maskMap = texture(mask.canvas);
@@ -197,6 +179,8 @@ export function createHeroScene(
       uTexel: { value: new THREE.Vector2(1 / ink.canvas.width, 1 / ink.canvas.height) },
       uLight: { value: new THREE.Vector2(0.2, 1.1) },
       uRatio: { value: ratio },
+      uDone: { value: repaint ? 0 : 1 },
+      uWet: { value: repaint ? 1 : 0 },
     },
     vertexShader: PAINT_VERTEX,
     fragmentShader: PAINT_FRAGMENT,
@@ -206,59 +190,7 @@ export function createHeroScene(
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(width, height), paintMaterial);
   scene.add(wall);
 
-  // Spray particles.
-  const position = new Float32Array(PARTICLES * 3);
-  const velocity = new Float32Array(PARTICLES * 3);
-  const tint = new Float32Array(PARTICLES * 3);
-  const size = new Float32Array(PARTICLES);
-  const alpha = new Float32Array(PARTICLES);
-  const life = new Float32Array(PARTICLES);
-  const dots = new THREE.BufferGeometry();
-  dots.setAttribute("position", new THREE.BufferAttribute(position, 3));
-  dots.setAttribute("tint", new THREE.BufferAttribute(tint, 3));
-  dots.setAttribute("size", new THREE.BufferAttribute(size, 1));
-  dots.setAttribute("alpha", new THREE.BufferAttribute(alpha, 1));
-  const dotMaterial = new THREE.ShaderMaterial({
-    uniforms: { uRatio: { value: ratio }, uFocal: { value: focal } },
-    vertexShader: DOT_VERTEX,
-    fragmentShader: DOT_FRAGMENT,
-    transparent: true,
-    depthWrite: false,
-  });
-  const cloud = new THREE.Points(dots, dotMaterial);
-  cloud.frustumCulled = false;
-  scene.add(cloud);
-  let next = 0;
-  const colors = new Map<string, THREE.Color>();
-  const colorOf = (css: string) => {
-    let c = colors.get(css);
-    if (!c) {
-      c = new THREE.Color().setStyle(css, THREE.LinearSRGBColorSpace);
-      colors.set(css, c);
-    }
-    return c;
-  };
-
-  const lineHeight = lines[0].bottom - lines[0].top;
-  const { can, nozzle: nozzleLocal } = buildCan();
-  const canSize = lineHeight * 2.3;
-  // Rest: leaning out past the widest line where there is room, else beside the last line.
-  const last = lines[lines.length - 1];
-  const widest = Math.max(...lines.map((l) => l.right));
-  const roomy = window.innerWidth >= 1024 && widest + canSize * 0.6 < width;
-  const restScale = roomy ? canSize * 0.95 : lineHeight * 2.05;
-  const rest = roomy
-    ? world(widest + restScale * 0.25, last.top + lineHeight * 0.15, lineHeight * 0.4)
-    : world(
-        Math.min(width - restScale * 0.35, last.right + restScale * 0.5),
-        last.top + lineHeight * 0.66,
-        lineHeight * 0.3,
-      );
-  can.scale.setScalar(repaint ? canSize : restScale);
-  // The can itself is hidden: only its paint stays on screen.
-  can.visible = false;
-  scene.add(can);
-
+  // The invisible nozzle zigzags along each line, left to right, top to bottom.
   const widths = lines.map((l) => l.right - l.left);
   const total = widths.reduce((a, b) => a + b, 0);
   const nozzleAt = (p: number) => {
@@ -271,7 +203,8 @@ export function createHeroScene(
     return { x: line.left + at, y: line.top + h * (0.5 + 0.42 * wave), h, line };
   };
 
-  const dab = softDisc(64, [[0, 0.6], [0.6, 0.28], [1, 0]]);
+  // A light dab: the coat builds up over several passes.
+  const dab = softDisc(64, [[0, 0.32], [0.55, 0.14], [1, 0]]);
   const drips = lines.flatMap((line) => {
     const h = line.bottom - line.top;
     const own = glyphs.filter((g) => Math.abs(g.y - line.bottom) < 4);
@@ -289,17 +222,23 @@ export function createHeroScene(
       };
     });
   });
+  // A drip thins as it runs, with a bead of paint at its end.
   const drip = (d: (typeof drips)[number], from: number, to: number) => {
     for (const g of [ink.ctx, mask.ctx]) {
       g.fillStyle = d.color;
+      for (let y = from; y < to; y += 1) {
+        const w = d.width * (1 - (y / d.length) * 0.45);
+        g.fillRect(d.x - w / 2, d.y + y, w, 1.5);
+      }
       g.beginPath();
-      g.roundRect(d.x - d.width / 2, d.y + from - 1, d.width, to - from + 1.5, d.width / 2);
-      g.arc(d.x, d.y + to, d.width * 0.72, 0, Math.PI * 2);
+      g.arc(d.x, d.y + to, d.width * 0.62, 0, Math.PI * 2);
       g.fill();
     }
   };
 
   let progress = repaint ? 0 : 1;
+  let settle = repaint ? 0 : 1;
+  let dry = repaint ? 0 : DRY_SECONDS;
   if (!repaint) {
     mask.ctx.fillStyle = "#000";
     mask.ctx.fillRect(0, 0, width, height);
@@ -308,43 +247,21 @@ export function createHeroScene(
   maskMap.needsUpdate = true;
   inkMap.needsUpdate = true;
 
+  // The sheen follows the pointer a little.
   const pointer = new THREE.Vector2(0.22, 1.05);
   const light = pointer.clone();
-  let spin = repaint ? 0 : 1;
   const onPointer = (e: PointerEvent) => {
     const r = canvas.getBoundingClientRect();
     pointer.set((e.clientX - r.left) / r.width, 1 - (e.clientY - r.top) / r.height);
   };
-  // The can is hidden, so there is nothing to click to repaint.
-  const onClick = (e: MouseEvent) => {
-    const r = canvas.getBoundingClientRect();
-    const dx = e.clientX - r.left - (can.position.x + width / 2);
-    const dy = e.clientY - r.top - (height / 2 - can.position.y);
-    if (!can.visible || progress < 1 || Math.abs(dx) > canSize * 0.3 || Math.abs(dy) > canSize * 0.55) return;
-    progress = 0;
-    spin = 0;
-    mask.ctx.clearRect(0, 0, width, height);
-    ink.ctx.clearRect(0, 0, width, height);
-    ink.ctx.font = font;
-    for (const g of glyphs) {
-      ink.ctx.fillStyle = g.color;
-      ink.ctx.fillText(g.char, g.x, g.y);
-    }
-    for (const d of drips) d.grown = 0;
-    inkMap.needsUpdate = true;
-  };
   window.addEventListener("pointermove", onPointer, { passive: true });
-  window.addEventListener("click", onClick);
 
-  const holder = new THREE.Quaternion();
-  const tip = new THREE.Vector3();
-  let time = 0;
   let previous = 0;
+  let fresh = true;
 
   function frame(now: number) {
     const dt = previous ? Math.min(0.05, (now - previous) / 1000) : 0.016;
     previous = now;
-    time += dt;
     const painting = progress < 1;
     let dirty = false;
 
@@ -354,15 +271,21 @@ export function createHeroScene(
       const stamps = Math.max(1, Math.ceil(((progress - from) * total) / 3));
       for (let i = 1; i <= stamps; i++) {
         const n = nozzleAt(from + ((progress - from) * i) / stamps);
-        const radius = n.h * 0.36;
+        // A hand is never perfectly steady.
+        const radius = n.h * rand(0.32, 0.4);
+        const x = n.x + rand(-1, 1) * n.h * 0.03;
+        const y = n.y + rand(-1, 1) * n.h * 0.03;
         mask.ctx.save();
         mask.ctx.beginPath();
-        mask.ctx.rect(0, n.line.top - n.h * 0.07, width, n.h * 1.14);
+        mask.ctx.rect(0, n.line.top - n.h * 0.12, width, n.h * 1.24);
         mask.ctx.clip();
-        mask.ctx.drawImage(dab, n.x - radius, n.y - radius, radius * 2, radius * 2);
+        mask.ctx.drawImage(dab, x - radius, y - radius, radius * 2, radius * 2);
         mask.ctx.restore();
       }
       dirty = true;
+    } else if (settle < 1) {
+      dirty = true;
+      settle = Math.min(1, settle + dt / SETTLE_SECONDS);
     }
 
     const head = nozzleAt(progress);
@@ -370,7 +293,7 @@ export function createHeroScene(
       const passed =
         progress === 1 || d.line.bottom < head.line.bottom || (d.line === head.line && head.x > d.x);
       if (!passed || d.grown >= d.length) continue;
-      const to = Math.min(d.length, d.grown + (8 + (d.length - d.grown) * 1.6) * dt);
+      const to = Math.min(d.length, d.grown + (6 + (d.length - d.grown) * 1.2) * dt);
       drip(d, d.grown, to);
       d.grown = to;
       dirty = true;
@@ -378,76 +301,17 @@ export function createHeroScene(
     }
     if (dirty) maskMap.needsUpdate = true;
 
-    // The can follows the stroke while painting, then glides to its resting place.
+    const drying = !painting && dry < DRY_SECONDS;
+    if (!painting) dry = Math.min(DRY_SECONDS, dry + dt);
+    const still = light.distanceToSquared(pointer) < 1e-6;
+    // Nothing changes: keep the last picture and save the battery.
+    if (!fresh && !painting && !dirty && !drying && still) return;
+    fresh = false;
     light.lerp(pointer, 1 - Math.exp(-dt * 5));
-    paintMaterial.uniforms.uLight.value.copy(light);
-    const tilt = (light.x - 0.5) * 0.5;
-    if (painting) {
-      const shake = Math.sin(time * 34) * lineHeight * 0.025;
-      const target = world(head.x + canSize * 0.42, head.y + canSize * 0.12 + shake, lineHeight * 1.15);
-      can.position.lerp(target, progress < 0.04 ? 0.25 : 1 - Math.exp(-dt * 16));
-      can.scale.setScalar(canSize);
-      can.rotation.set(-0.12, -0.35, 0.34 + Math.sin(time * 9) * 0.06);
-    } else {
-      spin = Math.min(1, spin + dt / 1.4);
-      const bob = Math.sin(time * 1.4) * lineHeight * 0.07;
-      can.position.lerp(rest.clone().setY(rest.y + bob), 1 - Math.exp(-dt * 3.2));
-      can.scale.setScalar(THREE.MathUtils.lerp(can.scale.x, restScale, 1 - Math.exp(-dt * 4)));
-      holder.setFromEuler(
-        new THREE.Euler(
-          -0.08 + (light.y - 0.5) * 0.25,
-          tilt * 1.6 + (1 - ease(spin)) * Math.PI * 2 + Math.sin(time * 0.6) * 0.18,
-          -0.22 + Math.sin(time * 0.9) * 0.05,
-        ),
-      );
-      can.quaternion.slerp(holder, 1 - Math.exp(-dt * 9));
-    }
-    can.updateMatrixWorld();
-
-    // Particles: from the nozzle towards the point being painted.
-    if (painting) {
-      tip.copy(nozzleLocal).applyMatrix4(can.matrixWorld);
-      const aim = world(head.x, head.y, 0);
-      const color = colorOf(head.line.color);
-      const flight = 0.16;
-      for (let k = 0; k < 22; k++) {
-        const i = next++ % PARTICLES;
-        const spread = head.h * 0.42;
-        const r = spread * Math.sqrt(Math.random()) * (Math.random() < 0.08 ? 2.4 : 1);
-        const a = Math.random() * Math.PI * 2;
-        position.set([tip.x, tip.y, tip.z], i * 3);
-        velocity.set(
-          [
-            (aim.x + Math.cos(a) * r - tip.x) / flight,
-            (aim.y + Math.sin(a) * r - tip.y) / flight,
-            (aim.z - tip.z) / flight,
-          ],
-          i * 3,
-        );
-        tint.set([color.r, color.g, color.b], i * 3);
-        size[i] = rand(1.2, 4.2);
-        life[i] = flight * rand(0.85, 1.15);
-        alpha[i] = rand(0.35, 0.95);
-      }
-    }
-    for (let i = 0; i < PARTICLES; i++) {
-      if (life[i] > 0) {
-        life[i] -= dt;
-        position[i * 3] += velocity[i * 3] * dt;
-        position[i * 3 + 1] += velocity[i * 3 + 1] * dt;
-        position[i * 3 + 2] = Math.max(1, position[i * 3 + 2] + velocity[i * 3 + 2] * dt);
-        if (life[i] <= 0) {
-          // Some droplets stay on the wall as overspray; the rest vanish.
-          velocity.fill(0, i * 3, i * 3 + 3);
-          if (Math.random() < 0.8) alpha[i] = 0;
-          else {
-            size[i] = rand(0.8, 2.4);
-            alpha[i] *= 0.6;
-          }
-        }
-      }
-    }
-    for (const name of ["position", "tint", "size", "alpha"]) dots.attributes[name].needsUpdate = true;
+    const u = paintMaterial.uniforms;
+    u.uLight.value.copy(light);
+    u.uDone.value = ease(settle);
+    u.uWet.value = 1 - ease(dry / DRY_SECONDS);
 
     renderer.render(scene, camera);
   }
@@ -456,6 +320,7 @@ export function createHeroScene(
   let onScreen = true;
   const run = () => {
     previous = 0;
+    fresh = true;
     renderer.setAnimationLoop(onScreen && !document.hidden ? frame : null);
   };
   const observer = new IntersectionObserver(([entry]) => {
@@ -478,20 +343,11 @@ export function createHeroScene(
       observer.disconnect();
       document.removeEventListener("visibilitychange", run);
       window.removeEventListener("pointermove", onPointer);
-      window.removeEventListener("click", onClick);
       canvas.removeEventListener("webglcontextlost", lost);
-      scene.traverse((object) => {
-        const mesh = object as THREE.Mesh;
-        mesh.geometry?.dispose();
-        const material = mesh.material as (THREE.Material & { map?: THREE.Texture }) | undefined;
-        material?.map?.dispose();
-        (material as THREE.MeshStandardMaterial | undefined)?.roughnessMap?.dispose();
-        material?.dispose();
-      });
+      wall.geometry.dispose();
+      paintMaterial.dispose();
       inkMap.dispose();
       maskMap.dispose();
-      environment.dispose();
-      pmrem.dispose();
       renderer.dispose();
       // Free the GPU context now: browsers allow only a handful at a time.
       renderer.forceContextLoss();

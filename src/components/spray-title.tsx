@@ -2,12 +2,12 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Glyph, HeroScene, Layout, Line } from "@/lib/hero-scene";
 
 /**
- * Hero heading painted by a 3D spray can (WebGL, loaded on demand). The real
+ * Hero heading sprayed onto the wall (WebGL, loaded on demand). The real
  * text stays in the DOM for search engines and screen readers. Visitors without
  * WebGL, on data saver, on weak devices or preferring reduced motion see it as is.
  */
 
-/** Room around the heading for the can, overspray and drips, in CSS pixels. */
+/** Room around the heading for overspray and drips, in CSS pixels. */
 const PAD = 90;
 /** If the 3D scene is not running by then, show the text and skip the painting. */
 const PATIENCE_MS = 2200;
@@ -120,8 +120,6 @@ export function SprayTitle({
 
     void import("@/lib/hero-scene")
       .then(async (module) => {
-        // The can's label is drawn with these fonts.
-        await Promise.all(module.CAN_FONTS.map((f) => document.fonts.load(f).catch(() => [])));
         await document.fonts.ready;
         return module;
       })
