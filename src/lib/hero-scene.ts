@@ -1,5 +1,5 @@
 /**
- * WebGL hero: a 3D spray can paints the heading in raised, glossy paint, then
+ * WebGL hero: an invisible 3D spray can paints the heading in raised, glossy paint, then
  * floats beside it. Loaded on demand (see components/spray-title.tsx).
  *
  * World units are CSS pixels on the z = 0 plane, with the origin at the centre
@@ -255,6 +255,8 @@ export function createHeroScene(
         lineHeight * 0.3,
       );
   can.scale.setScalar(repaint ? canSize : restScale);
+  // The can itself is hidden: only its paint stays on screen.
+  can.visible = false;
   scene.add(can);
 
   const widths = lines.map((l) => l.right - l.left);
@@ -313,12 +315,12 @@ export function createHeroScene(
     const r = canvas.getBoundingClientRect();
     pointer.set((e.clientX - r.left) / r.width, 1 - (e.clientY - r.top) / r.height);
   };
-  // A click on the can paints the heading again.
+  // The can is hidden, so there is nothing to click to repaint.
   const onClick = (e: MouseEvent) => {
     const r = canvas.getBoundingClientRect();
     const dx = e.clientX - r.left - (can.position.x + width / 2);
     const dy = e.clientY - r.top - (height / 2 - can.position.y);
-    if (progress < 1 || Math.abs(dx) > canSize * 0.3 || Math.abs(dy) > canSize * 0.55) return;
+    if (!can.visible || progress < 1 || Math.abs(dx) > canSize * 0.3 || Math.abs(dy) > canSize * 0.55) return;
     progress = 0;
     spin = 0;
     mask.ctx.clearRect(0, 0, width, height);
