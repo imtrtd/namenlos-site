@@ -30,7 +30,7 @@ export const Route = createRootRoute({
       { property: "og:description", content: APP_DESC },
       { property: "og:url", content: SITE.url },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: `${SITE.url}/og.jpg` },
+      { property: "og:image", content: `${SITE.url}/og.jpg?v=3` },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
