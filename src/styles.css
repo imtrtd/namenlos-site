@@ -519,32 +519,21 @@ main .event-feature {
 .punk .group.is-lit .media-image {
   filter: none;
 }
-/* Buttons in the style of the header menu button: straight edges, a thin yellow frame,
-   yellow on black. The main action is the same shape filled yellow. Hover swaps them. */
+/* Every button like the old "All designs": yellow on black, a torn yellow frame and a thick
+   yellow edge at the bottom. Hover fills it yellow. */
 .punk .btn,
 .punk .site-header a[href="/book"] {
-  clip-path: none;
+  position: relative;
   border-radius: 0;
-  box-shadow: none;
-  border: 1px solid color-mix(in srgb, var(--color-yellow) 55%, transparent);
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  border: 2px solid var(--color-yellow);
+  background-color: var(--color-ink);
+  color: var(--color-yellow);
+  box-shadow: inset 0 -4px 0 var(--color-yellow);
+  clip-path: polygon(0 6%, 3% 0, 52% 5%, 98% 0, 100% 14%, 97% 54%, 100% 96%, 94% 100%, 46% 94%, 4% 100%, 0 86%, 2% 44%);
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
-.punk .btn-primary,
-.punk .site-header a[href="/book"] {
-  border-color: var(--color-yellow);
-}
-.punk .btn-primary:hover,
+.punk .btn:hover,
 .punk .site-header a[href="/book"]:hover {
-  background-color: var(--color-ink);
-  color: var(--color-yellow);
-}
-.punk .btn-outline,
-.punk .btn-ghost {
-  background-color: var(--color-ink);
-  color: var(--color-yellow);
-}
-.punk .btn-outline:hover,
-.punk .btn-ghost:hover {
   background-color: var(--color-yellow);
   color: var(--color-ink);
   border-color: var(--color-yellow);
