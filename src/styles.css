@@ -344,21 +344,51 @@
 }
 
 .site-shell {
+  position: relative;
+  isolation: isolate;
   background-color: #050505;
 }
 
-.site-shell.is-walled {
+/* Site-wide background: the graffiti wall drifts slowly, and on the punk pages a blurred
+   ghost of the artist photo floats over it. Fixed behind the content; the wall image loads
+   once the page is idle (.is-walled). Still when the visitor asks for reduced motion. */
+.site-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.site-backdrop > span {
+  position: absolute;
+  will-change: transform;
+}
+.site-backdrop-wall {
+  inset: -6%;
+  background-size: cover;
+  background-position: center top;
+  animation: wall-drift 70s ease-in-out infinite alternate;
+}
+.is-walled .site-backdrop-wall {
   background-image:
     linear-gradient(rgba(5, 5, 5, 0.5), rgba(5, 5, 5, 0.72)),
     url("/images/wall2.jpg");
-  background-size: cover;
-  background-position: center top;
-  background-attachment: scroll;
 }
-
-@media (min-width: 901px) {
-  .site-shell.is-walled {
-    background-attachment: fixed;
+.site-backdrop-ghost {
+  inset: -12%;
+  background: url("/images/artist.jpg") center 30% / cover;
+  filter: blur(34px) grayscale(0.3) brightness(0.55);
+  opacity: 0.26;
+  mix-blend-mode: screen;
+  animation: backdrop-drift 38s ease-in-out infinite alternate;
+}
+@keyframes wall-drift {
+  from { transform: scale(1) translate(0, 0); }
+  to { transform: scale(1.08) translate(-2.5%, 1.5%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-backdrop > span {
+    animation: none;
   }
 }
 
@@ -769,8 +799,22 @@ main .event-feature {
     letter-spacing: 0.08em;
   }
 }
+/* Page titles in the same worn stencil as the section headings. */
 .punk main h1:not(.spray-title) {
-  text-shadow:
-    4px 4px 0 var(--pink),
-    -1px -1px 0 #000;
+  font-family: "Rubik Dirt", var(--font-display);
+  font-weight: 400;
+  line-height: 0.95;
+  text-shadow: 2px 3px 0 #000;
+}
+/* Tabs (Designs / Portfolio) in the button style; the chosen tab is filled yellow. */
+.punk main [role="tab"] {
+  border: 2px solid var(--color-yellow);
+  background-color: var(--color-ink);
+  color: var(--color-yellow);
+  box-shadow: inset 0 -4px 0 var(--color-yellow);
+  clip-path: polygon(0 6%, 3% 0, 52% 5%, 98% 0, 100% 14%, 97% 54%, 100% 96%, 94% 100%, 46% 94%, 4% 100%, 0 86%, 2% 44%);
+}
+.punk main [role="tab"][aria-selected="true"] {
+  background-color: var(--color-yellow);
+  color: var(--color-ink);
 }
