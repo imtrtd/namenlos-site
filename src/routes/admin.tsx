@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { createFileRoute, useLoaderData, useRouter } from "@tanstack/react-router";
 import { Designs } from "@/components/admin/designs";
-import { prepareImage } from "@/components/admin/image";
+import { prepareImage } from "@/lib/image";
 import { Sessions } from "@/components/admin/sessions";
 import { useAction } from "@/components/admin/use-action";
 import { SiteShell } from "@/components/site-shell";

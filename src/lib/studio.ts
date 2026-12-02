@@ -21,6 +21,8 @@ export type Session = {
   time: string;
   price: string;
   note: string;
+  /** Ids of photos the client attached (see /api/booking-photo/$id). */
+  photos: number[];
 };
 
 /** Every call checks the admin cookie before touching the database. */
@@ -114,7 +116,11 @@ export const listSessions = createServerFn({ method: "POST" }).handler(async () 
       coalesce(instagram, '') as instagram, coalesce(idea, '') as idea,
       coalesce(placement, '') as placement, coalesce(size, '') as size,
       coalesce(when_label, '') as wished, status,
-      session_date as date, session_time as time, price, note
+      session_date as date, session_time as time, price, note,
+      coalesce(
+        (select array_agg(p.id order by p.id) from booking_photos p where p.booking_id = bookings.id),
+        '{}'
+      ) as photos
     from bookings order by created_at desc limit 300`;
 });
 

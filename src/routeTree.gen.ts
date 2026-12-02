@@ -22,6 +22,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiBookingPhotoIdRouteImport } from './routes/api/booking-photo/$id'
 import { Route as ApiDesignImageIdRouteImport } from './routes/api/design-image/$id'
 import { Route as ApiPhotoIdRouteImport } from './routes/api/photo/$id'
 
@@ -90,6 +91,11 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiBookingPhotoIdRoute = ApiBookingPhotoIdRouteImport.update({
+  id: '/api/booking-photo/$id',
+  path: '/api/booking-photo/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiDesignImageIdRoute = ApiDesignImageIdRouteImport.update({
   id: '/api/design-image/$id',
   path: '/api/design-image/$id',
@@ -115,6 +121,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/booking-photo/$id': typeof ApiBookingPhotoIdRoute
   '/api/design-image/$id': typeof ApiDesignImageIdRoute
   '/api/photo/$id': typeof ApiPhotoIdRoute
 }
@@ -132,6 +139,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/booking-photo/$id': typeof ApiBookingPhotoIdRoute
   '/api/design-image/$id': typeof ApiDesignImageIdRoute
   '/api/photo/$id': typeof ApiPhotoIdRoute
 }
@@ -150,6 +158,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/booking-photo/$id': typeof ApiBookingPhotoIdRoute
   '/api/design-image/$id': typeof ApiDesignImageIdRoute
   '/api/photo/$id': typeof ApiPhotoIdRoute
 }
@@ -169,6 +178,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/terms'
     | '/api/auth/$'
+    | '/api/booking-photo/$id'
     | '/api/design-image/$id'
     | '/api/photo/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -186,6 +196,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/terms'
     | '/api/auth/$'
+    | '/api/booking-photo/$id'
     | '/api/design-image/$id'
     | '/api/photo/$id'
   id:
@@ -203,6 +214,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/terms'
     | '/api/auth/$'
+    | '/api/booking-photo/$id'
     | '/api/design-image/$id'
     | '/api/photo/$id'
   fileRoutesById: FileRoutesById
@@ -221,6 +233,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiBookingPhotoIdRoute: typeof ApiBookingPhotoIdRoute
   ApiDesignImageIdRoute: typeof ApiDesignImageIdRoute
   ApiPhotoIdRoute: typeof ApiPhotoIdRoute
 }
@@ -318,6 +331,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/booking-photo/$id': {
+      id: '/api/booking-photo/$id'
+      path: '/api/booking-photo/$id'
+      fullPath: '/api/booking-photo/$id'
+      preLoaderRoute: typeof ApiBookingPhotoIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/design-image/$id': {
       id: '/api/design-image/$id'
       path: '/api/design-image/$id'
@@ -349,6 +369,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiBookingPhotoIdRoute: ApiBookingPhotoIdRoute,
   ApiDesignImageIdRoute: ApiDesignImageIdRoute,
   ApiPhotoIdRoute: ApiPhotoIdRoute,
 }

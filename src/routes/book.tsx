@@ -4,7 +4,14 @@ import { createFileRoute, Link, useLoaderData } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { SiteShell } from "@/components/site-shell";
 import { useI18n } from "@/lib/i18n";
-import { submitBooking, buildTelegramText, type BookingInput } from "@/lib/booking";
+import {
+  submitBooking,
+  buildTelegramText,
+  MAX_BOOKING_PHOTOS,
+  MAX_BOOKING_PHOTO_BYTES,
+  type BookingInput,
+} from "@/lib/booking";
+import { prepareImage } from "@/lib/image";
 import { SITE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { useTelegramWebApp } from "@/lib/telegram-webapp";
@@ -45,6 +52,24 @@ function Book() {
   const [done, setDone] = useState<string | null>(null);
   const [delivered, setDelivered] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [photos, setPhotos] = useState<{ base64: string; width: number; height: number }[]>([]);
+  const [preparing, setPreparing] = useState(false);
+
+  async function addPhotos(files: FileList | null) {
+    if (!files?.length) return;
+    setPreparing(true);
+    const room = MAX_BOOKING_PHOTOS - photos.length;
+    const next: typeof photos = [];
+    for (const file of Array.from(files).slice(0, Math.max(0, room))) {
+      try {
+        next.push(await prepareImage(file, { maxSide: 1400, maxBytes: MAX_BOOKING_PHOTO_BYTES }));
+      } catch {
+        toast.error(t("book.photosBig"));
+      }
+    }
+    setPhotos((list) => [...list, ...next].slice(0, MAX_BOOKING_PHOTOS));
+    setPreparing(false);
+  }
   const [form, setForm] = useState({
     name: "",
     contact: "",
@@ -122,6 +147,7 @@ function Book() {
       flashId: flash?.id ?? "",
       lang,
       hp: form.hp,
+      photos,
     };
     try {
       const res = await submitBooking({ data: payload });
@@ -268,6 +294,45 @@ function Book() {
                     <Area label={t("book.idea")} value={form.idea} onChange={(v) => set("idea", v)} />
                   </>
                 )}
+                <div>
+                  <span className="field-label">{t("book.photos")}</span>
+                  <p className="mt-1 text-xs text-muted">{t("book.photosHint")}</p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {photos.map((p, i) => (
+                      <div key={i} className="relative">
+                        <img
+                          src={`data:image/jpeg;base64,${p.base64}`}
+                          alt=""
+                          className="size-20 border border-yellow/40 object-cover"
+                        />
+                        <button
+                          type="button"
+                          aria-label={t("book.photosRemove")}
+                          onClick={() => setPhotos((list) => list.filter((_, j) => j !== i))}
+                          className="absolute -right-2 -top-2 grid size-7 place-items-center rounded-full bg-ink text-yellow ring-1 ring-yellow"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
+                    {photos.length < MAX_BOOKING_PHOTOS ? (
+                      <label className="grid size-20 cursor-pointer place-items-center border border-dashed border-yellow/60 text-center text-[0.6rem] font-bold uppercase tracking-[0.08em] text-yellow">
+                        {preparing ? "…" : `+ ${t("book.photosAdd")}`}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          multiple
+                          className="sr-only"
+                          disabled={preparing}
+                          onChange={(e) => {
+                            void addPhotos(e.target.files);
+                            e.target.value = "";
+                          }}
+                        />
+                      </label>
+                    ) : null}
+                  </div>
+                </div>
               </div>
             ) : null}
 
@@ -365,7 +430,7 @@ function Book() {
               ) : null}
               <button
                 type="submit"
-                disabled={sending}
+                disabled={sending || preparing}
                 className="btn btn-primary flex-1"
               >
                 {step < 3 ? t("book.next") : sending ? "…" : t("book.send")}

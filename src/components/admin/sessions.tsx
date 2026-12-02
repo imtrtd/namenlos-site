@@ -31,6 +31,7 @@ const EMPTY: Session = {
   time: "",
   price: "",
   note: "",
+  photos: [],
 };
 
 function SessionForm({ session, onDone }: { session: Session; onDone: () => Promise<void> }) {
@@ -179,6 +180,20 @@ export function Sessions() {
                 .filter(Boolean)
                 .join(" · ")}
             </p>
+          ) : null}
+          {s.photos?.length ? (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {s.photos.map((id) => (
+                <a key={id} href={`/api/booking-photo/${id}`} target="_blank" rel="noopener noreferrer">
+                  <img
+                    src={`/api/booking-photo/${id}`}
+                    alt="Фото клиента"
+                    loading="lazy"
+                    className="size-24 border border-yellow/40 object-cover"
+                  />
+                </a>
+              ))}
+            </div>
           ) : null}
           <SessionForm session={s} onDone={load} />
         </details>

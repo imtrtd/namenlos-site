@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
 const SEO = pageHead(
   "/lettering",
   "Lettering Lab — tattoo font generator · NAMENLOS",
-  "Free tattoo lettering generator: preview your words in gothic, script, block, serif and grunge fonts, bend them, and download a mirrored stencil.",
+  "Free tattoo lettering generator: preview your words in 190 gothic, script, stencil, block, serif and grunge fonts, bend them, and download a mirrored stencil.",
 );
 
 export const Route = createFileRoute("/lettering")({
@@ -31,7 +31,26 @@ export const Route = createFileRoute("/lettering")({
   }),
 });
 
-const CATEGORIES = ["all", "gothic", "script", "block", "serif", "grunge"] as const;
+const CATEGORIES = ["all", "fav", "gothic", "script", "stencil", "block", "serif", "grunge"] as const;
+const FAV_KEY = "namenlos.lettering.favs";
+
+/** Favourite fonts live in this browser only; storage can be missing or blocked. */
+function loadFavs(): string[] {
+  try {
+    const raw = window.localStorage.getItem(FAV_KEY);
+    const list = raw ? (JSON.parse(raw) as unknown) : [];
+    return Array.isArray(list) ? list.filter((x): x is string => typeof x === "string").slice(0, 30) : [];
+  } catch {
+    return [];
+  }
+}
+function saveFavs(list: string[]) {
+  try {
+    window.localStorage.setItem(FAV_KEY, JSON.stringify(list));
+  } catch {
+    // Private mode: favourites last for this visit only.
+  }
+}
 const SWATCHES = ["#f5c518", "#f5f5f5", "#d11f2f", "#111111"];
 
 function Chips<T extends string>({
@@ -138,10 +157,33 @@ function Lettering() {
   const [stencil, setStencil] = useState(false);
   const [mirror, setMirror] = useState(true);
   const [wall, setWall] = useState<HTMLImageElement | null>(null);
+  const [query, setQuery] = useState("");
+  const [favs, setFavs] = useState<string[]>([]);
+  useEffect(() => setFavs(loadFavs()), []);
+
+  function toggleFav(name: string) {
+    setFavs((list) => {
+      const next = list.includes(name) ? list.filter((x) => x !== name) : [...list, name].slice(-30);
+      saveFavs(next);
+      return next;
+    });
+  }
 
   const cyrillic = hasCyrillic(text);
   const usable = FONTS.filter((x) => !cyrillic || x.cyr);
-  const shown = usable.filter((x) => category === "all" || x.category === category);
+  const needle = query.trim().toLowerCase();
+  const shown = usable.filter(
+    (x) =>
+      (category === "all" ||
+        (category === "fav" ? favs.includes(x.family) : x.category === category)) &&
+      (!needle || x.family.toLowerCase().includes(needle)),
+  );
+
+  function randomFont() {
+    const pool = shown.length > 1 ? shown.filter((x) => x.family !== family) : usable;
+    const next = pool[Math.floor(Math.random() * pool.length)];
+    if (next) setFamily(next.family);
+  }
   // A Latin-only pick cannot draw Cyrillic: use the closest usable font of the same kind.
   const picked = FONTS.find((x) => x.family === family) ?? FONTS[0];
   const font = usable.includes(picked)
@@ -257,16 +299,36 @@ function Lettering() {
             options={CATEGORIES.map((c) => ({ id: c, label: t(`lettering.cat.${c}`) }))}
           />
           {cyrillic ? <p className="mt-2 text-xs text-muted">{t("lettering.cyr")}</p> : null}
+          <div className="mt-3 flex items-center gap-2">
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t("lettering.search")}
+              aria-label={t("lettering.search")}
+              className="field-input h-11 min-w-0 flex-1"
+            />
+            <button type="button" onClick={randomFont} className="btn btn-outline btn-sm shrink-0" title={t("lettering.random")}>
+              <span aria-hidden>🎲</span>
+              <span className="sr-only">{t("lettering.random")}</span>
+            </button>
+            <span className="shrink-0 text-xs text-muted">
+              {shown.length} {t("lettering.count")}
+            </span>
+          </div>
+          {category === "fav" && favs.length === 0 ? (
+            <p className="mt-3 text-sm text-muted">{t("lettering.favEmpty")}</p>
+          ) : null}
           <div className="mt-3 grid max-h-[46vh] grid-cols-2 gap-2 overflow-y-auto pr-1 lg:grid-cols-3">
             {shown.map((x) => (
+              <div key={x.family} className="relative min-w-0">
               <button
-                key={x.family}
                 type="button"
                 aria-pressed={font.family === x.family}
                 onClick={() => setFamily(x.family)}
                 style={{ contentVisibility: "auto", containIntrinsicSize: "auto 76px" }}
                 className={cn(
-                  "min-w-0 border px-3 py-3 text-left",
+                  "w-full min-w-0 border py-3 pl-3 pr-9 text-left",
                   font.family === x.family ? "border-yellow bg-yellow/15" : "border-yellow/25 bg-ink",
                 )}
               >
@@ -284,6 +346,19 @@ function Lettering() {
                   {x.family}
                 </span>
               </button>
+              <button
+                type="button"
+                aria-pressed={favs.includes(x.family)}
+                aria-label={`${t("lettering.fav")}: ${x.family}`}
+                onClick={() => toggleFav(x.family)}
+                className={cn(
+                  "absolute right-1 top-1 grid size-8 place-items-center text-lg leading-none",
+                  favs.includes(x.family) ? "text-pink-500" : "text-muted hover:text-fg",
+                )}
+              >
+                {favs.includes(x.family) ? "♥" : "♡"}
+              </button>
+              </div>
             ))}
           </div>
         </section>
@@ -368,7 +443,13 @@ function Lettering() {
             <p className="mt-5 text-sm text-muted">{t("lettering.bridge")}</p>
             <Link
               to="/book"
-              search={{ idea: `Lettering: “${text.trim().replace(/\s+/g, " ")}” · ${font.family}` }}
+              search={{
+                idea: `Lettering: “${text.trim().replace(/\s+/g, " ")}” · ${font.family}${
+                  favs.filter((x) => x !== font.family).length
+                    ? ` · also liked: ${favs.filter((x) => x !== font.family).slice(0, 6).join(", ")}`
+                    : ""
+                }`,
+              }}
               className="btn btn-primary btn-sm btn-block mt-2"
             >
               {t("nav.book")}

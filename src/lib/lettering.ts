@@ -1,6 +1,6 @@
 /** Lettering Lab: font catalog and canvas renderer. */
 
-export type Category = "gothic" | "script" | "block" | "serif" | "grunge";
+export type Category = "gothic" | "script" | "block" | "stencil" | "serif" | "grunge";
 
 export type LetteringFont = {
   family: string;
@@ -79,7 +79,7 @@ export const FONTS: LetteringFont[] = [
   f("Stalinist One", "block", true),
   f("Bebas Neue", "block", false),
   f("Anton", "block", false),
-  f("Black Ops One", "block", false),
+  f("Black Ops One", "stencil", false),
   f("Bungee", "block", false),
   f("Bungee Shade", "block", false),
   f("Teko", "block", false, 700),
@@ -160,6 +160,56 @@ export const FONTS: LetteringFont[] = [
   f("Rampart One", "grunge", false),
   f("Mystery Quest", "grunge", false),
   f("Akronim", "grunge", false),
+  // Added Dec 2026.
+  f("Fruktur", "gothic", false),
+  f("Texturina", "gothic", false, 700),
+  f("Jacquard 12", "gothic", false),
+  f("Lancelot", "gothic", false),
+  f("Kings", "gothic", false),
+  f("Metamorphous", "gothic", false),
+  f("Macondo", "gothic", false),
+  f("Pacifico", "script", true),
+  f("Pangolin", "script", true),
+  f("Berkshire Swash", "script", false),
+  f("Imperial Script", "script", false),
+  f("Hurricane", "script", false),
+  f("Licorice", "script", false),
+  f("Whisper", "script", false),
+  f("Water Brush", "script", false),
+  f("Moon Dance", "script", false),
+  f("Updock", "script", false),
+  f("Ephesis", "script", false),
+  f("Island Moments", "script", false),
+  f("Babylonica", "script", false),
+  f("Corinthia", "script", false, 700),
+  f("Gochi Hand", "script", false),
+  f("Ruge Boogie", "script", false),
+  f("Days One", "block", true),
+  f("Seymour One", "block", true),
+  f("Press Start 2P", "block", true),
+  f("Stick", "block", true),
+  f("Sixtyfour", "block", false),
+  f("Bungee Inline", "block", false),
+  f("Big Shoulders Stencil Display", "stencil", false, 900),
+  f("Stardos Stencil", "stencil", false, 700),
+  f("Allerta Stencil", "stencil", false),
+  f("Saira Stencil One", "stencil", false),
+  f("Philosopher", "serif", true, 700),
+  f("Podkova", "serif", true, 800),
+  f("Gabriela", "serif", true),
+  f("Rubik Beastly", "grunge", true),
+  f("Rubik Broken Fax", "grunge", true),
+  f("Rubik Doodle Shadow", "grunge", true),
+  f("Rubik Glitch Pop", "grunge", true),
+  f("Rubik Marker Hatch", "grunge", true),
+  f("Rubik Microbe", "grunge", true),
+  f("Rubik Scribble", "grunge", true),
+  f("Rubik Storm", "grunge", true),
+  f("Rubik Vinyl", "grunge", true),
+  f("Knewave", "grunge", false),
+  f("Jolly Lodger", "grunge", false),
+  f("Smokum", "grunge", false),
+  f("Fascinate", "grunge", false),
 ];
 
 /** Self-hosted: no visitor data goes to a font CDN. */

@@ -83,7 +83,7 @@ export type DatabaseState = "ok" | "missing" | "no-tables" | "unreachable";
 export async function databaseState(): Promise<DatabaseState> {
   try {
     const sql = await getSql();
-    await sql`select 1 from site_texts, events, event_photos, admin_login_attempts, designs, design_images limit 1`;
+    await sql`select 1 from site_texts, events, event_photos, admin_login_attempts, designs, design_images, booking_photos limit 1`;
     await sql`select status from bookings limit 1`;
     return "ok";
   } catch (err) {
