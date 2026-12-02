@@ -61,16 +61,17 @@ function Home() {
             </p>
           </div>
           <div className="relative max-w-md justify-self-end lg:max-w-none">
-            <div className="tape-stripes absolute -left-3 top-8 hidden h-[calc(100%-4rem)] w-3 sm:block" />
-            <MediaImg
-              src="/images/artist.jpg"
-              alt="Viktoriia at work — NAMENLOS Tattoo"
-              className="portrait-image w-full object-cover"
-              width={900}
-              height={1125}
-              sizes="(min-width: 1024px) 480px, 92vw"
-              priority
-            />
+            <div className="portrait-emboss">
+              <MediaImg
+                src="/images/artist.jpg"
+                alt="Viktoriia at work — NAMENLOS Tattoo"
+                className="portrait-image w-full object-cover"
+                width={900}
+                height={1125}
+                sizes="(min-width: 1024px) 480px, 92vw"
+                priority
+              />
+            </div>
             <p className="mt-3 text-right text-[0.65rem] uppercase tracking-[0.18em] text-muted">
               {t("about.stamp")}
             </p>
@@ -162,7 +163,7 @@ function Home() {
               {t("flash.all")} →
             </Link>
           </div>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+          <div className="chaos-grid">
             {previewWorks.map((w) => (
               <article key={w.id} className="card group">
                 <MediaImg
@@ -218,7 +219,7 @@ function Home() {
               {t("flash.all")} →
             </Link>
           </div>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+          <div className="chaos-grid">
             {previewFlash.map((item) => (
               <FlashCard key={item.id} item={item} lang={lang} />
             ))}
