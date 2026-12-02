@@ -60,23 +60,24 @@ function Home() {
               {t("status.open")}
             </p>
           </div>
-          <div className="relative max-w-md justify-self-end lg:max-w-none">
-            <div className="tape-stripes absolute -left-3 top-8 hidden h-[calc(100%-4rem)] w-3 sm:block" />
-            <MediaImg
-              src="/images/artist.jpg"
-              alt="Viktoriia at work — NAMENLOS Tattoo"
-              className="portrait-image w-full object-cover"
-              width={900}
-              height={1125}
-              sizes="(min-width: 1024px) 480px, 92vw"
-              priority
-            />
+          <div className="portrait-stage relative max-w-md justify-self-end lg:max-w-none">
+            <div className="portrait-backdrop" aria-hidden />
+            <CautionTape className="caution-back" />
+            <CautionTape className="caution-front" reverse />
+            <div className="portrait-press">
+              <MediaImg
+                src="/images/artist.jpg"
+                alt="Viktoriia at work — NAMENLOS Tattoo"
+                className="portrait-image w-full object-cover"
+                width={900}
+                height={1125}
+                sizes="(min-width: 1024px) 480px, 92vw"
+                priority
+              />
+            </div>
             <p className="mt-3 text-right text-[0.65rem] uppercase tracking-[0.18em] text-muted">
               {t("about.stamp")}
             </p>
-            <span className="punk-sticker" aria-hidden>
-              {t("punk.sticker")}
-            </span>
           </div>
         </section>
 
@@ -165,7 +166,7 @@ function Home() {
               {t("flash.all")} →
             </Link>
           </div>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+          <div className="chaos-grid">
             {previewWorks.map((w) => (
               <article key={w.id} className="card group">
                 <MediaImg
@@ -221,7 +222,7 @@ function Home() {
               {t("flash.all")} →
             </Link>
           </div>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+          <div className="chaos-grid">
             {previewFlash.map((item) => (
               <FlashCard key={item.id} item={item} lang={lang} />
             ))}
@@ -272,6 +273,17 @@ function Home() {
         </section>
       </main>
     </SiteShell>
+  );
+}
+
+/** A strip of yellow-and-black caution tape with running text. Decorative only. */
+function CautionTape({ className, reverse }: { className: string; reverse?: boolean }) {
+  const run = "CAUTION ✖ NAMENLOS TATTOO ✖ ".repeat(4);
+  return (
+    <div className={`caution ${className}`} aria-hidden>
+      <span className={reverse ? "is-reverse" : undefined}>{run}</span>
+      <span className={reverse ? "is-reverse" : undefined}>{run}</span>
+    </div>
   );
 }
 

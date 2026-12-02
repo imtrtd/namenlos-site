@@ -97,7 +97,7 @@ function Designs() {
                         <Link
                           to="/book"
                           search={{ design: item.id }}
-                          className="inline-block bg-yellow px-3 py-2 text-[0.65rem] font-bold uppercase tracking-[0.1em] text-ink no-underline"
+                          className="btn btn-sm btn-primary"
                           onClick={(e) => e.stopPropagation()}
                         >
                           {t("flash.book")}

@@ -26,6 +26,10 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
   return (
     <div className={`site-shell flex min-h-dvh flex-col ${punk ? "punk" : ""}`}>
+      <div className="site-backdrop" aria-hidden>
+        <span className="site-backdrop-wall" />
+        {punk ? <span className="site-backdrop-ghost" /> : null}
+      </div>
       {isMini ? null : <SiteHeader />}
       <div className="flex flex-1 flex-col">{children}</div>
       {isMini ? null : <SiteFooter />}

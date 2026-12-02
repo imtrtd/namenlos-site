@@ -234,8 +234,90 @@
   object-position: center top;
   object-fit: cover;
   filter: contrast(1.06) saturate(1.08);
-  border: 2px solid color-mix(in srgb, var(--color-yellow) 70%, transparent);
-  box-shadow: 10px 10px 0 #f5c518;
+  display: block;
+}
+/* The artist photo is pressed into the wall: dark lip at the top left, light lip at the
+   bottom right, no frame. Behind it, a blurred copy of the photo drifts slowly; two caution
+   tapes run across, one behind the photo and one in front. */
+.portrait-stage {
+  isolation: isolate;
+  clip-path: inset(-30% -60% -30% -6%);
+}
+.portrait-backdrop {
+  position: absolute;
+  inset: -14% -22% -10%;
+  z-index: -2;
+  background: url("/images/artist.jpg") center 30% / cover;
+  filter: blur(18px) grayscale(0.35) brightness(0.42) contrast(1.15);
+  opacity: 0.85;
+  mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+  animation: backdrop-drift 26s ease-in-out infinite alternate;
+}
+@keyframes backdrop-drift {
+  from { transform: scale(1.05) translate(-2%, -1%); }
+  to { transform: scale(1.18) translate(3%, 2%); }
+}
+.portrait-press {
+  position: relative;
+  z-index: 1;
+  box-shadow:
+    -1px -1px 0 rgb(0 0 0 / 0.85),
+    1px 1px 0 rgb(255 255 255 / 0.2),
+    2px 2px 0 rgb(255 255 255 / 0.06);
+}
+.portrait-press::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow:
+    inset 4px 5px 0 rgb(0 0 0 / 0.55),
+    inset 14px 18px 28px rgb(0 0 0 / 0.75),
+    inset -2px -2px 0 rgb(255 255 255 / 0.16),
+    inset -8px -8px 18px rgb(255 255 255 / 0.05);
+}
+.caution {
+  position: absolute;
+  left: -40%;
+  width: 180%;
+  display: flex;
+  overflow: hidden;
+  white-space: nowrap;
+  padding-block: 0.45rem;
+  font: 700 0.95rem/1 "Oswald", var(--font-sans);
+  letter-spacing: 0.18em;
+  color: #0a0a0a;
+  background:
+    repeating-linear-gradient(-45deg, #0a0a0a 0 8px, transparent 8px 16px) top / 100% 5px no-repeat,
+    repeating-linear-gradient(-45deg, #0a0a0a 0 8px, transparent 8px 16px) bottom / 100% 5px no-repeat,
+    var(--color-yellow);
+  box-shadow: 0 8px 18px rgb(0 0 0 / 0.55);
+  pointer-events: none;
+}
+.caution > span {
+  flex: none;
+  padding: 0.25rem 1.2rem 0.25rem 0;
+  animation: tape-run 30s linear infinite;
+}
+.caution > span.is-reverse {
+  animation-direction: reverse;
+  animation-duration: 38s;
+}
+.caution-back {
+  top: 18%;
+  z-index: 0;
+  rotate: -16deg;
+}
+.caution-front {
+  bottom: 14%;
+  z-index: 2;
+  rotate: 9deg;
+}
+@media (prefers-reduced-motion: reduce) {
+  .portrait-backdrop,
+  .caution > span {
+    animation: none;
+  }
 }
 
 .event-feature,
@@ -262,21 +344,51 @@
 }
 
 .site-shell {
+  position: relative;
+  isolation: isolate;
   background-color: #050505;
 }
 
-.site-shell.is-walled {
+/* Site-wide background: the graffiti wall drifts slowly, and on the punk pages a blurred
+   ghost of the artist photo floats over it. Fixed behind the content; the wall image loads
+   once the page is idle (.is-walled). Still when the visitor asks for reduced motion. */
+.site-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.site-backdrop > span {
+  position: absolute;
+  will-change: transform;
+}
+.site-backdrop-wall {
+  inset: -6%;
+  background-size: cover;
+  background-position: center top;
+  animation: wall-drift 70s ease-in-out infinite alternate;
+}
+.is-walled .site-backdrop-wall {
   background-image:
     linear-gradient(rgba(5, 5, 5, 0.5), rgba(5, 5, 5, 0.72)),
     url("/images/wall2.jpg");
-  background-size: cover;
-  background-position: center top;
-  background-attachment: scroll;
 }
-
-@media (min-width: 901px) {
-  .site-shell.is-walled {
-    background-attachment: fixed;
+.site-backdrop-ghost {
+  inset: -12%;
+  background: url("/images/artist.jpg") center 30% / cover;
+  filter: blur(34px) grayscale(0.3) brightness(0.55);
+  opacity: 0.26;
+  mix-blend-mode: screen;
+  animation: backdrop-drift 38s ease-in-out infinite alternate;
+}
+@keyframes wall-drift {
+  from { transform: scale(1) translate(0, 0); }
+  to { transform: scale(1.08) translate(-2.5%, 1.5%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-backdrop > span {
+    animation: none;
   }
 }
 
@@ -412,21 +524,6 @@ main .event-feature {
   position: relative;
   overflow: hidden;
 }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .btn::after {
-    content: "";
-    position: absolute;
-    inset: 0 auto 0 -60%;
-    width: 40%;
-    background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.45), transparent);
-    transform: skewX(-18deg);
-    transition: left 0.5s ease;
-    pointer-events: none;
-  }
-  .btn:hover::after {
-    left: 120%;
-  }
-}
 ::view-transition-old(root) {
   animation: page-out 0.22s ease both;
 }
@@ -484,31 +581,40 @@ main .event-feature {
   transform: rotate(-1.6deg);
   clip-path: polygon(0 8%, 4% 0, 97% 6%, 100% 0, 98% 52%, 100% 94%, 93% 100%, 3% 92%, 0 100%, 2% 48%);
 }
-/* Section headings: ransom-note cut-outs with a misprinted pink offset. */
+/* Section headings: worn stencil print, no comic offset. */
 .punk main h2 {
-  text-shadow:
-    3px 3px 0 var(--pink),
-    -1px -1px 0 #000;
-  letter-spacing: 0.04em;
+  font-family: "Rubik Dirt", var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 0.95;
+  text-shadow: 2px 3px 0 #000;
 }
 .punk main section > div > h2,
 .punk main h2.text-5xl {
   display: inline-block;
   transform: rotate(-1.5deg);
 }
-/* Cards pinned up crooked, held with tape. */
+/* Cards pinned up by hand: no two alike. Rotation, offset, frame and what holds each card
+   change on cycles of different lengths (7, 5, 3), so the pattern does not visibly repeat. */
 .punk main .card {
   border: 2px solid var(--paper);
   box-shadow: 6px 7px 0 #000;
   rotate: -0.7deg;
 }
-.punk main .card:nth-child(2n) {
-  rotate: 0.9deg;
-}
-.punk main .card:nth-child(3n) {
-  border-color: var(--color-yellow);
-  rotate: -1.3deg;
-}
+.punk main .card:nth-child(7n + 2) { rotate: 1.6deg; translate: 0 6px; }
+.punk main .card:nth-child(7n + 3) { rotate: -2.2deg; translate: 3px -4px; }
+.punk main .card:nth-child(7n + 4) { rotate: 0.4deg; translate: -2px 10px; }
+.punk main .card:nth-child(7n + 5) { rotate: 2.4deg; translate: 0 -2px; }
+.punk main .card:nth-child(7n + 6) { rotate: -1.4deg; translate: 4px 8px; }
+.punk main .card:nth-child(7n) { rotate: 1deg; translate: -3px 2px; }
+
+.punk main .card:nth-child(5n + 2) { border-color: var(--color-yellow); box-shadow: -5px 8px 0 #000; }
+.punk main .card:nth-child(5n + 3) { border: 2px dashed color-mix(in srgb, var(--paper) 70%, transparent); box-shadow: 3px 4px 0 #000; }
+.punk main .card:nth-child(5n + 4) { border-color: transparent; box-shadow: 9px 10px 0 rgb(0 0 0 / 0.85); }
+.punk main .card:nth-child(5n) { border-width: 3px 1px 2px 4px; box-shadow: 4px 12px 0 #000; }
+
+/* What holds the card: tape (centre, a corner, two strips), a pushpin, or nothing. */
 .punk main article.card::before {
   content: "";
   position: absolute;
@@ -522,10 +628,60 @@ main .event-feature {
   background: repeating-linear-gradient(90deg, rgb(214 196 140 / 0.82) 0 7px, rgb(226 210 158 / 0.82) 7px 9px);
   clip-path: polygon(0 12%, 6% 0, 12% 14%, 100% 0, 95% 36%, 100% 62%, 94% 100%, 6% 88%, 0 100%, 5% 56%);
 }
-.punk main article.card:nth-child(2n)::before {
-  rotate: 5deg;
-  left: 34%;
+.punk main article.card:nth-child(3n + 2)::before {
+  left: auto;
+  right: -22px;
+  top: 2px;
+  width: 78px;
+  translate: 0 0;
+  rotate: 38deg;
 }
+.punk main article.card:nth-child(4n + 3)::before {
+  left: auto;
+  right: 14px;
+  top: 10px;
+  width: 16px;
+  height: 16px;
+  rotate: 0deg;
+  translate: 0 0;
+  border-radius: 50%;
+  clip-path: none;
+  background: radial-gradient(circle at 35% 30%, #ff7a9c, var(--pink) 45%, #6b0a24 100%);
+  box-shadow: 2px 4px 3px rgb(0 0 0 / 0.6);
+}
+.punk main article.card:nth-child(5n + 4)::before {
+  left: -14px;
+  top: -6px;
+  width: 64px;
+  translate: 0 0;
+  rotate: -42deg;
+}
+.punk main article.card:nth-child(6n)::before {
+  display: none;
+}
+
+/* Galleries: a loose stack of prints instead of an even grid. */
+.chaos-grid {
+  columns: 2;
+  column-gap: 0.9rem;
+}
+@media (min-width: 768px) {
+  .chaos-grid {
+    columns: 3;
+    column-gap: 1.25rem;
+  }
+}
+.chaos-grid > * {
+  display: block;
+  break-inside: avoid;
+  margin-bottom: 1.5rem;
+}
+.chaos-grid > :nth-child(4n + 1) .media-image { aspect-ratio: 4 / 5; }
+.chaos-grid > :nth-child(4n + 2) .media-image { aspect-ratio: 1 / 1; }
+.chaos-grid > :nth-child(4n + 3) .media-image { aspect-ratio: 2 / 3; }
+.chaos-grid > :nth-child(4n) .media-image { aspect-ratio: 5 / 4; }
+.chaos-grid > :nth-child(5n + 3) { margin-top: 0.75rem; }
+.chaos-grid > :nth-child(3n) { width: 94%; margin-left: auto; }
 .punk .media-image {
   filter: grayscale(0.85) contrast(1.18);
 }
@@ -534,15 +690,24 @@ main .event-feature {
 .punk .group.is-lit .media-image {
   filter: none;
 }
+/* Every button like the old "All designs": yellow on black, a torn yellow frame and a thick
+   yellow edge at the bottom. Hover fills it yellow. */
 .punk .btn,
 .punk .site-header a[href="/book"] {
-  clip-path: polygon(0 6%, 3% 0, 52% 5%, 98% 0, 100% 14%, 97% 54%, 100% 96%, 94% 100%, 46% 94%, 4% 100%, 0 86%, 2% 44%);
-}
-.punk .btn-primary {
-  box-shadow: inset 0 -4px 0 var(--pink);
-}
-.punk .btn-outline {
+  position: relative;
+  border-radius: 0;
+  border: 2px solid var(--color-yellow);
+  background-color: var(--color-ink);
+  color: var(--color-yellow);
   box-shadow: inset 0 -4px 0 var(--color-yellow);
+  clip-path: polygon(0 6%, 3% 0, 52% 5%, 98% 0, 100% 14%, 97% 54%, 100% 96%, 94% 100%, 46% 94%, 4% 100%, 0 86%, 2% 44%);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.punk .btn:hover,
+.punk .site-header a[href="/book"]:hover {
+  background-color: var(--color-yellow);
+  color: var(--color-ink);
+  border-color: var(--color-yellow);
 }
 /* Torn paper edges on full-width bands; the teeth stay small on tall sections. */
 .punk .band {
@@ -576,28 +741,6 @@ main .event-feature {
     0 max(96%, calc(100% - 4px))
   );
   background-color: rgb(0 0 0 / 0.94);
-}
-.punk-sticker {
-  position: absolute;
-  z-index: 5;
-  right: -0.5rem;
-  top: 1.5rem;
-  display: grid;
-  place-items: center;
-  width: 7.5rem;
-  aspect-ratio: 1;
-  padding: 0.8rem;
-  border-radius: 50%;
-  text-align: center;
-  font: 400 1.25rem/1 "Permanent Marker", var(--font-sans);
-  text-transform: uppercase;
-  color: #0a0a0a;
-  background: var(--color-yellow);
-  box-shadow: 0 0 0 4px #0a0a0a, 0 0 0 7px var(--pink), 0 14px 26px rgb(0 0 0 / 0.5);
-  rotate: -12deg;
-}
-*:has(> .punk-sticker) {
-  position: relative;
 }
 /* Two crossed tapes of slogans. */
 .tapes {
@@ -656,8 +799,22 @@ main .event-feature {
     letter-spacing: 0.08em;
   }
 }
+/* Page titles in the same worn stencil as the section headings. */
 .punk main h1:not(.spray-title) {
-  text-shadow:
-    4px 4px 0 var(--pink),
-    -1px -1px 0 #000;
+  font-family: "Rubik Dirt", var(--font-display);
+  font-weight: 400;
+  line-height: 0.95;
+  text-shadow: 2px 3px 0 #000;
+}
+/* Tabs (Designs / Portfolio) in the button style; the chosen tab is filled yellow. */
+.punk main [role="tab"] {
+  border: 2px solid var(--color-yellow);
+  background-color: var(--color-ink);
+  color: var(--color-yellow);
+  box-shadow: inset 0 -4px 0 var(--color-yellow);
+  clip-path: polygon(0 6%, 3% 0, 52% 5%, 98% 0, 100% 14%, 97% 54%, 100% 96%, 94% 100%, 46% 94%, 4% 100%, 0 86%, 2% 44%);
+}
+.punk main [role="tab"][aria-selected="true"] {
+  background-color: var(--color-yellow);
+  color: var(--color-ink);
 }
