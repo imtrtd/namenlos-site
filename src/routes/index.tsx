@@ -60,8 +60,11 @@ function Home() {
               {t("status.open")}
             </p>
           </div>
-          <div className="relative max-w-md justify-self-end lg:max-w-none">
-            <div className="portrait-emboss">
+          <div className="portrait-stage relative max-w-md justify-self-end lg:max-w-none">
+            <div className="portrait-backdrop" aria-hidden />
+            <CautionTape className="caution-back" />
+            <CautionTape className="caution-front" reverse />
+            <div className="portrait-press">
               <MediaImg
                 src="/images/artist.jpg"
                 alt="Viktoriia at work — NAMENLOS Tattoo"
@@ -270,6 +273,17 @@ function Home() {
         </section>
       </main>
     </SiteShell>
+  );
+}
+
+/** A strip of yellow-and-black caution tape with running text. Decorative only. */
+function CautionTape({ className, reverse }: { className: string; reverse?: boolean }) {
+  const run = "CAUTION ✖ NAMENLOS TATTOO ✖ ".repeat(4);
+  return (
+    <div className={`caution ${className}`} aria-hidden>
+      <span className={reverse ? "is-reverse" : undefined}>{run}</span>
+      <span className={reverse ? "is-reverse" : undefined}>{run}</span>
+    </div>
   );
 }
 

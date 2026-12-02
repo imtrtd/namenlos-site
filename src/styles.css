@@ -236,24 +236,88 @@
   filter: contrast(1.06) saturate(1.08);
   display: block;
 }
-/* The artist photo is embossed: pressed up out of the wall, lit from the top left. No frame. */
-.portrait-emboss {
-  position: relative;
-  box-shadow:
-    -1px -1px 0 rgb(255 255 255 / 0.14),
-    2px 3px 0 rgb(0 0 0 / 0.75),
-    12px 16px 30px rgb(0 0 0 / 0.6);
+/* The artist photo is pressed into the wall: dark lip at the top left, light lip at the
+   bottom right, no frame. Behind it, a blurred copy of the photo drifts slowly; two caution
+   tapes run across, one behind the photo and one in front. */
+.portrait-stage {
+  isolation: isolate;
+  clip-path: inset(-30% -60% -30% -6%);
 }
-.portrait-emboss::after {
+.portrait-backdrop {
+  position: absolute;
+  inset: -14% -22% -10%;
+  z-index: -2;
+  background: url("/images/artist.jpg") center 30% / cover;
+  filter: blur(18px) grayscale(0.35) brightness(0.42) contrast(1.15);
+  opacity: 0.85;
+  mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+  animation: backdrop-drift 26s ease-in-out infinite alternate;
+}
+@keyframes backdrop-drift {
+  from { transform: scale(1.05) translate(-2%, -1%); }
+  to { transform: scale(1.18) translate(3%, 2%); }
+}
+.portrait-press {
+  position: relative;
+  z-index: 1;
+  box-shadow:
+    -1px -1px 0 rgb(0 0 0 / 0.85),
+    1px 1px 0 rgb(255 255 255 / 0.2),
+    2px 2px 0 rgb(255 255 255 / 0.06);
+}
+.portrait-press::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
   box-shadow:
-    inset 2px 2px 0 rgb(255 255 255 / 0.3),
-    inset -2px -2px 0 rgb(0 0 0 / 0.6),
-    inset 10px 10px 18px rgb(255 255 255 / 0.07),
-    inset -14px -14px 26px rgb(0 0 0 / 0.5);
+    inset 4px 5px 0 rgb(0 0 0 / 0.55),
+    inset 14px 18px 28px rgb(0 0 0 / 0.75),
+    inset -2px -2px 0 rgb(255 255 255 / 0.16),
+    inset -8px -8px 18px rgb(255 255 255 / 0.05);
+}
+.caution {
+  position: absolute;
+  left: -40%;
+  width: 180%;
+  display: flex;
+  overflow: hidden;
+  white-space: nowrap;
+  padding-block: 0.45rem;
+  font: 700 0.95rem/1 "Oswald", var(--font-sans);
+  letter-spacing: 0.18em;
+  color: #0a0a0a;
+  background:
+    repeating-linear-gradient(-45deg, #0a0a0a 0 8px, transparent 8px 16px) top / 100% 5px no-repeat,
+    repeating-linear-gradient(-45deg, #0a0a0a 0 8px, transparent 8px 16px) bottom / 100% 5px no-repeat,
+    var(--color-yellow);
+  box-shadow: 0 8px 18px rgb(0 0 0 / 0.55);
+  pointer-events: none;
+}
+.caution > span {
+  flex: none;
+  padding: 0.25rem 1.2rem 0.25rem 0;
+  animation: tape-run 30s linear infinite;
+}
+.caution > span.is-reverse {
+  animation-direction: reverse;
+  animation-duration: 38s;
+}
+.caution-back {
+  top: 18%;
+  z-index: 0;
+  rotate: -16deg;
+}
+.caution-front {
+  bottom: 14%;
+  z-index: 2;
+  rotate: 9deg;
+}
+@media (prefers-reduced-motion: reduce) {
+  .portrait-backdrop,
+  .caution > span {
+    animation: none;
+  }
 }
 
 .event-feature,
@@ -487,12 +551,14 @@ main .event-feature {
   transform: rotate(-1.6deg);
   clip-path: polygon(0 8%, 4% 0, 97% 6%, 100% 0, 98% 52%, 100% 94%, 93% 100%, 3% 92%, 0 100%, 2% 48%);
 }
-/* Section headings: ransom-note cut-outs with a misprinted pink offset. */
+/* Section headings: worn stencil print, no comic offset. */
 .punk main h2 {
-  text-shadow:
-    3px 3px 0 var(--pink),
-    -1px -1px 0 #000;
-  letter-spacing: 0.04em;
+  font-family: "Rubik Dirt", var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 0.95;
+  text-shadow: 2px 3px 0 #000;
 }
 .punk main section > div > h2,
 .punk main h2.text-5xl {
