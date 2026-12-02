@@ -74,9 +74,6 @@ function Home() {
             <p className="mt-3 text-right text-[0.65rem] uppercase tracking-[0.18em] text-muted">
               {t("about.stamp")}
             </p>
-            <span className="punk-sticker" aria-hidden>
-              {t("punk.sticker")}
-            </span>
           </div>
         </section>
 
