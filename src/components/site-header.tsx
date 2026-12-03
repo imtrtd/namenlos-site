@@ -78,7 +78,7 @@ export function SiteHeader() {
           </div>
           <Link
             to="/book"
-            className="inline-flex h-9 items-center bg-yellow px-3 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-ink no-underline hover:bg-yellow-hot"
+            className="header-book inline-flex h-9 items-center bg-yellow px-3 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-ink no-underline hover:bg-yellow-hot"
           >
             {t("nav.book")}
           </Link>

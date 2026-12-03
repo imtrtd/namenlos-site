@@ -693,7 +693,7 @@ main .event-feature {
 /* Every button like the old "All designs": yellow on black, a torn yellow frame and a thick
    yellow edge at the bottom. Hover fills it yellow. */
 .punk .btn,
-.punk .site-header a[href="/book"] {
+.punk .site-header .header-book {
   position: relative;
   border-radius: 0;
   border: 2px solid var(--color-yellow);
@@ -704,7 +704,7 @@ main .event-feature {
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 .punk .btn:hover,
-.punk .site-header a[href="/book"]:hover {
+.punk .site-header .header-book:hover {
   background-color: var(--color-yellow);
   color: var(--color-ink);
   border-color: var(--color-yellow);
