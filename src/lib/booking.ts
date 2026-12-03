@@ -3,6 +3,16 @@ import { z } from "zod";
 import { getSql } from "@/lib/db";
 import { notifyNewBooking } from "@/lib/notify";
 
+/** Photos a client may attach: few and small, re-encoded to JPEG on the device. */
+export const MAX_BOOKING_PHOTOS = 3;
+export const MAX_BOOKING_PHOTO_BYTES = 700_000;
+
+const PhotoSchema = z.object({
+  base64: z.string().max(Math.ceil(MAX_BOOKING_PHOTO_BYTES / 3) * 4),
+  width: z.number().int().min(1).max(4000),
+  height: z.number().int().min(1).max(4000),
+});
+
 const BookingSchema = z
   .object({
     kind: z.enum(["private", "org"]).default("private"),
@@ -24,6 +34,7 @@ const BookingSchema = z
     sessionFormat: z.string().trim().max(40).optional().default(""),
     lang: z.string().trim().max(8).optional().default("en"),
     hp: z.string().optional().default(""),
+    photos: z.array(PhotoSchema).max(MAX_BOOKING_PHOTOS).optional().default([]),
   })
   .transform((data) => {
     const contact = data.contact || data.instagram || data.email;
@@ -55,10 +66,14 @@ export const submitBooking = createServerFn({ method: "POST" })
       return { ok: true as const, skipped: true, delivered: true };
     }
 
+    // Only real JPEGs (the browser re-encodes every photo); anything else is dropped.
+    const photos = data.photos
+      .map((p) => ({ ...p, bytes: Buffer.from(p.base64, "base64") }))
+      .filter((p) => p.bytes[0] === 0xff && p.bytes[1] === 0xd8 && p.bytes[2] === 0xff);
     let skipped = false;
     try {
       const sql = await getSql();
-      await sql`
+      const [row] = await sql<{ id: number }>`
         insert into bookings (
           kind, name, contact, instagram, email, placement, size, styles, idea,
           city, when_label, budget, org_name, org_format, people, flash_id, lang
@@ -68,15 +83,20 @@ export const submitBooking = createServerFn({ method: "POST" })
           ${data.whenLabel}, ${data.budget}, ${data.orgName}, ${data.orgFormat},
           ${data.people}, ${data.flashId}, ${data.lang}
         )
+        returning id
       `;
+      for (const p of photos) {
+        await sql`
+          insert into booking_photos (booking_id, data, width, height)
+          values (${row.id}, ${p.bytes}, ${p.width}, ${p.height})`;
+      }
     } catch (err) {
       console.error("[booking] database unavailable, continue via Instagram Direct", err);
       skipped = true;
     }
-
     let delivered = false;
     try {
-      delivered = await notifyNewBooking(data);
+      delivered = await notifyNewBooking(data, photos.map((p) => p.bytes));
     } catch (err) {
       console.error("[booking] notify failed", err);
     }
@@ -97,6 +117,7 @@ export function buildTelegramText(data: BookingInput): string {
           `City: ${data.city || "-"}`,
           `When: ${data.whenLabel || "-"}`,
           `Budget: ${data.budget || "-"}`,
+          data.photos?.length ? `Photos: ${data.photos.length}` : "",
           "",
           "Brief:",
           data.idea || "-",
@@ -114,6 +135,7 @@ export function buildTelegramText(data: BookingInput): string {
           `Budget: ${data.budget || "-"}`,
           `Format: ${data.sessionFormat || "-"}`,
           data.flashId ? `Flash: ${data.flashId}` : "",
+          data.photos?.length ? `Photos: ${data.photos.length}` : "",
           "",
           "Idea:",
           data.idea || "-",

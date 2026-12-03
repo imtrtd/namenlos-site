@@ -3,7 +3,7 @@ import { useLoaderData } from "@tanstack/react-router";
 import type { FlashItem } from "@/lib/catalog";
 import { MIN_PRICE } from "@/lib/i18n";
 import { deleteDesign, saveDesign, saveMinPrice } from "@/lib/studio";
-import { prepareImage } from "./image";
+import { prepareImage } from "@/lib/image";
 import { useAction } from "./use-action";
 
 const NEW_DESIGN: FlashItem = {
