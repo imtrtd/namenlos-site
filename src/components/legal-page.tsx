@@ -3,8 +3,12 @@ import { SiteShell } from "@/components/site-shell";
 import { useI18n } from "@/lib/i18n";
 import { getLegal, type LegalId } from "@/lib/legal";
 
-const LINKS: { id: LegalId; to: "/terms" | "/privacy" | "/aftercare" | "/hygiene"; key: string }[] =
-  [
+const LINKS: {
+  id: LegalId;
+  to: "/impressum" | "/terms" | "/privacy" | "/aftercare" | "/hygiene";
+  key: string;
+}[] = [
+    { id: "imprint", to: "/impressum", key: "footer.imprint" },
     { id: "terms", to: "/terms", key: "footer.terms" },
     { id: "privacy", to: "/privacy", key: "footer.privacy" },
     { id: "hygiene", to: "/hygiene", key: "footer.hygiene" },
