@@ -709,23 +709,6 @@ main .event-feature {
   color: var(--color-ink);
   border-color: var(--color-yellow);
 }
-/* Touch screens keep :hover after a tap; only real pointers get the hover fill. */
-@media (hover: none) {
-  .punk .btn:hover,
-  .punk .site-header .header-book:hover {
-    background-color: var(--color-ink);
-    color: var(--color-yellow);
-  }
-}
-.mobile-menu {
-  animation: menu-in 0.18s ease-out;
-}
-@keyframes menu-in {
-  from { opacity: 0; transform: translateY(-6px); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .mobile-menu { animation: none; }
-}
 /* Torn paper edges on full-width bands; the teeth stay small on tall sections. */
 .punk .band {
   border: 0;
