@@ -57,7 +57,8 @@ jobs:
             exit 0
           fi
           echo "zone=$Z" >> "$GITHUB_OUTPUT"
-          cf "https://api.cloudflare.com/client/v4/zones/$Z/dns_records?per_page=100" | jq -r '.result[] | "\(.type)\t\(.name)\t\(.content | .[0:60])\tproxied=\(.proxied)\tid=\(.id | .[0:6])"'
+          # The token may not be allowed to read DNS; show why instead of failing the run.
+          cf "https://api.cloudflare.com/client/v4/zones/$Z/dns_records?per_page=100" | jq -r 'if .success then .result[] | "\(.type)\t\(.name)\t\(.content | .[0:60])\tproxied=\(.proxied)\tid=\(.id | .[0:6])" else "dns records not readable: \([.errors[]?.message] | join(", "))" end'
 
       - name: Add domains to the Pages project
         if: inputs.mode == 'domains' || inputs.mode == 'apply'
