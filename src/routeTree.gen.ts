@@ -16,6 +16,7 @@ import { Route as BookRouteImport } from './routes/book'
 import { Route as DesignsRouteImport } from './routes/designs'
 import { Route as EventRouteImport } from './routes/event'
 import { Route as HygieneRouteImport } from './routes/hygiene'
+import { Route as ImpressumRouteImport } from './routes/impressum'
 import { Route as LabsRouteImport } from './routes/labs'
 import { Route as LetteringRouteImport } from './routes/lettering'
 import { Route as LoginRouteImport } from './routes/login'
@@ -59,6 +60,11 @@ const EventRoute = EventRouteImport.update({
 const HygieneRoute = HygieneRouteImport.update({
   id: '/hygiene',
   path: '/hygiene',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ImpressumRoute = ImpressumRouteImport.update({
+  id: '/impressum',
+  path: '/impressum',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LabsRoute = LabsRouteImport.update({
@@ -115,6 +121,7 @@ export interface FileRoutesByFullPath {
   '/designs': typeof DesignsRoute
   '/event': typeof EventRoute
   '/hygiene': typeof HygieneRoute
+  '/impressum': typeof ImpressumRoute
   '/labs': typeof LabsRoute
   '/lettering': typeof LetteringRoute
   '/login': typeof LoginRoute
@@ -133,6 +140,7 @@ export interface FileRoutesByTo {
   '/designs': typeof DesignsRoute
   '/event': typeof EventRoute
   '/hygiene': typeof HygieneRoute
+  '/impressum': typeof ImpressumRoute
   '/labs': typeof LabsRoute
   '/lettering': typeof LetteringRoute
   '/login': typeof LoginRoute
@@ -152,6 +160,7 @@ export interface FileRoutesById {
   '/designs': typeof DesignsRoute
   '/event': typeof EventRoute
   '/hygiene': typeof HygieneRoute
+  '/impressum': typeof ImpressumRoute
   '/labs': typeof LabsRoute
   '/lettering': typeof LetteringRoute
   '/login': typeof LoginRoute
@@ -172,6 +181,7 @@ export interface FileRouteTypes {
     | '/designs'
     | '/event'
     | '/hygiene'
+    | '/impressum'
     | '/labs'
     | '/lettering'
     | '/login'
@@ -190,6 +200,7 @@ export interface FileRouteTypes {
     | '/designs'
     | '/event'
     | '/hygiene'
+    | '/impressum'
     | '/labs'
     | '/lettering'
     | '/login'
@@ -208,6 +219,7 @@ export interface FileRouteTypes {
     | '/designs'
     | '/event'
     | '/hygiene'
+    | '/impressum'
     | '/labs'
     | '/lettering'
     | '/login'
@@ -227,6 +239,7 @@ export interface RootRouteChildren {
   DesignsRoute: typeof DesignsRoute
   EventRoute: typeof EventRoute
   HygieneRoute: typeof HygieneRoute
+  ImpressumRoute: typeof ImpressumRoute
   LabsRoute: typeof LabsRoute
   LetteringRoute: typeof LetteringRoute
   LoginRoute: typeof LoginRoute
@@ -287,6 +300,13 @@ declare module '@tanstack/react-router' {
       path: '/hygiene'
       fullPath: '/hygiene'
       preLoaderRoute: typeof HygieneRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/impressum': {
+      id: '/impressum'
+      path: '/impressum'
+      fullPath: '/impressum'
+      preLoaderRoute: typeof ImpressumRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/labs': {
@@ -363,6 +383,7 @@ const rootRouteChildren: RootRouteChildren = {
   DesignsRoute: DesignsRoute,
   EventRoute: EventRoute,
   HygieneRoute: HygieneRoute,
+  ImpressumRoute: ImpressumRoute,
   LabsRoute: LabsRoute,
   LetteringRoute: LetteringRoute,
   LoginRoute: LoginRoute,

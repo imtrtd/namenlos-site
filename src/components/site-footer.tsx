@@ -66,6 +66,9 @@ export function SiteFooter() {
             Instagram {SITE.igHandle}
           </a>
           <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
+            <Link to="/impressum" className="no-underline hover:text-yellow">
+              {t("footer.imprint")}
+            </Link>
             <Link to="/terms" className="no-underline hover:text-yellow">
               {t("footer.terms")}
             </Link>
