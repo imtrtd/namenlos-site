@@ -35,16 +35,18 @@ function Home() {
   return (
     <SiteShell>
       <main>
-        <section className="relative mx-auto grid max-w-6xl items-center gap-8 overflow-x-clip px-5 py-10 sm:py-16 lg:grid-cols-[1.05fr_0.95fr]">
+        <section className="relative mx-auto grid max-w-6xl items-center gap-8 overflow-x-clip px-5 py-10 sm:py-16 lg:grid-cols-[1.2fr_0.8fr]">
           <div>
             <p className="eyebrow">{t("hero.kicker")}</p>
-            <SprayTitle
-              text={`${t("hero.title1")} ${t("hero.title2")}`}
-              className="hero-title mt-6 uppercase text-fg"
-            >
-              <span className="hero-title-line">{t("hero.title1")}</span>
-              <span className="hero-title-line hero-title-line-accent">{t("hero.title2")}</span>
-            </SprayTitle>
+            <div className="hero-mark">
+              <SprayTitle
+                text={`${t("hero.title1")} ${t("hero.title2")}`}
+                className="hero-title mt-7 uppercase text-fg"
+              >
+                <span className="hero-title-line">{t("hero.title1")}</span>
+                <span className="hero-title-line hero-title-line-accent">{t("hero.title2")}</span>
+              </SprayTitle>
+            </div>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
               {t("hero.lead")}
             </p>

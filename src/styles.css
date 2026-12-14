@@ -819,17 +819,22 @@ main .event-feature {
   color: var(--color-ink);
 }
 
-/* Hero heading: the worn stencil every other heading uses, sprayed in two taped lines
-   and sized from the column, so the longest line always fits and never clips at the
-   screen edge. The spray paint follows the same box. */
+/* Hero heading: the worn stencil every other heading uses, sprayed in two taped lines.
+   Sized from the column and held inside it, so the longest line never clips. The hard
+   offset shadow is the site's own (the headings' 2px 3px 0): it is set on the wrapper
+   so it falls under the sprayed WebGL letters too and lifts them off the wall. */
+.hero-mark {
+  position: relative;
+  max-width: 100%;
+  filter: drop-shadow(3px 4px 0 var(--color-ink));
+}
 .hero-title {
   font-family: "Rubik Dirt", var(--font-display);
   font-weight: 400;
-  font-size: clamp(1.95rem, 11.2vw, 4.4rem);
+  font-size: clamp(2.1rem, 11.6vw, 4.6rem);
   line-height: 0.96;
   letter-spacing: 0.01em;
   max-width: 100%;
-  text-shadow: 2px 3px 0 #000;
   rotate: -1.5deg;
   transform-origin: left center;
 }
@@ -843,6 +848,6 @@ main .event-feature {
 }
 @media (min-width: 640px) {
   .hero-title {
-    font-size: clamp(2.4rem, 6vw, 4.3rem);
+    font-size: clamp(2.8rem, 6.2vw, 5.5rem);
   }
 }
