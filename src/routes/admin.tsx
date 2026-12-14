@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { createFileRoute, useLoaderData, useRouter } from "@tanstack/react-router";
 import { Designs } from "@/components/admin/designs";
+import { Works } from "@/components/admin/works";
 import { prepareImage } from "@/lib/image";
 import { Sessions } from "@/components/admin/sessions";
 import { useAction } from "@/components/admin/use-action";
@@ -44,6 +45,7 @@ const DATABASE_PROBLEMS = {
 const TABS = {
   sessions: "Сеансы",
   designs: "Эскизы и цены",
+  works: "Работы",
   events: "События и фото",
   texts: "Тексты",
 };
@@ -92,6 +94,7 @@ function Admin() {
             </div>
             {tab === "sessions" ? <Sessions /> : null}
             {tab === "designs" ? <Designs /> : null}
+            {tab === "works" ? <Works /> : null}
             {tab === "events" ? <Events /> : null}
             {tab === "texts" ? <Texts /> : null}
           </>

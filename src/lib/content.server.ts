@@ -1,5 +1,5 @@
 /** Reads editable content, with a short cache and a hard timeout (server-only). */
-import { FLASH, type FlashItem } from "@/lib/catalog";
+import { FLASH, WORKS, type FlashItem, type WorkItem } from "@/lib/catalog";
 import { getSql } from "@/lib/db";
 import { FALLBACK_EVENTS, type TourEvent } from "@/lib/events";
 
@@ -8,6 +8,8 @@ export type SiteContent = {
   texts: Record<string, Record<string, string>>;
   events: TourEvent[];
   designs: FlashItem[];
+  /** Finished works, oldest photo first per the admin order. */
+  works: WorkItem[];
   /** event id → photo ids, oldest first */
   photos: Record<string, number[]>;
   database: boolean;
@@ -17,6 +19,7 @@ const fallback = (): SiteContent => ({
   texts: {},
   events: FALLBACK_EVENTS,
   designs: FLASH,
+  works: WORKS,
   photos: {},
   database: false,
 });
@@ -51,7 +54,28 @@ async function query(): Promise<SiteContent> {
     ...d,
     desc: { en: desc_en, de: desc_de, ru: desc_ru, uk: desc_uk },
   }));
-  return { texts, events, designs, photos, database: true };
+  const works = (
+    await sql<
+      Omit<WorkItem, "place" | "desc"> & {
+        place_en: string;
+        place_de: string;
+        place_ru: string;
+        place_uk: string;
+        desc_en: string;
+        desc_de: string;
+        desc_ru: string;
+        desc_uk: string;
+      }
+    >`
+      select id, img, title, style, year, size,
+        place_en, place_de, place_ru, place_uk, desc_en, desc_de, desc_ru, desc_uk
+      from works order by position, id`
+  ).map(({ place_en, place_de, place_ru, place_uk, desc_en, desc_de, desc_ru, desc_uk, ...w }) => ({
+    ...w,
+    place: { en: place_en, de: place_de, ru: place_ru, uk: place_uk },
+    desc: { en: desc_en, de: desc_de, ru: desc_ru, uk: desc_uk },
+  }));
+  return { texts, events, designs, works, photos, database: true };
 }
 
 /** Never throws: public pages must render even when the database is down. */
@@ -83,7 +107,7 @@ export type DatabaseState = "ok" | "missing" | "no-tables" | "unreachable";
 export async function databaseState(): Promise<DatabaseState> {
   try {
     const sql = await getSql();
-    await sql`select 1 from site_texts, events, event_photos, admin_login_attempts, designs, design_images, booking_photos limit 1`;
+    await sql`select 1 from site_texts, events, event_photos, admin_login_attempts, designs, design_images, works, work_images, booking_photos limit 1`;
     await sql`select status from bookings limit 1`;
     return "ok";
   } catch (err) {

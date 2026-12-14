@@ -4,7 +4,6 @@ import { createFileRoute, Link, useLoaderData } from "@tanstack/react-router";
 import { SiteShell } from "@/components/site-shell";
 import { MediaImg } from "@/components/media-img";
 import { useI18n, type Lang } from "@/lib/i18n";
-import { WORKS } from "@/lib/catalog";
 import { SITE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -20,7 +19,7 @@ export const Route = createFileRoute("/designs")({
 
 function Designs() {
   const { t, lang } = useI18n();
-  const { designs } = useLoaderData({ from: "__root__" });
+  const { designs, works } = useLoaderData({ from: "__root__" });
   const [tab, setTab] = useState<"designs" | "portfolio">("designs");
   const [lit, setLit] = useState<string | null>(null);
 
@@ -115,7 +114,7 @@ function Designs() {
           </div>
         ) : (
           <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3">
-            {WORKS.map((w) => (
+            {works.map((w) => (
               <article
                 key={w.id}
                 className={cn("card group", lit === w.id && "is-lit")}
