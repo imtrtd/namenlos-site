@@ -36,7 +36,7 @@ function Home() {
     <SiteShell>
       <main>
         <section className="relative mx-auto grid max-w-6xl items-center gap-8 overflow-x-clip px-5 py-10 sm:py-16 lg:grid-cols-[1.2fr_0.8fr]">
-          <div>
+          <div className="hero-copy">
             <p className="eyebrow">{t("hero.kicker")}</p>
             <div className="hero-mark">
               <SprayTitle
@@ -47,7 +47,7 @@ function Home() {
                 <span className="hero-title-line hero-title-line-accent">{t("hero.title2")}</span>
               </SprayTitle>
             </div>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
+            <p className="mt-9 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
               {t("hero.lead")}
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
