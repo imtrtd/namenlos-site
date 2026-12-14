@@ -825,7 +825,24 @@ main .event-feature {
    The hard offset shadow is the site's own (the headings' 2px 3px 0), set on the
    wrapper so it falls under the sprayed WebGL letters too and lifts them off the wall. */
 .hero-copy {
+  position: relative;
+  isolation: isolate;
   container-type: inline-size;
+}
+/* A soft shadow on the wall behind the words: the graffiti stays, but the heading and
+   the line under it are no longer read against the brightest tags. */
+.hero-copy::before {
+  content: "";
+  position: absolute;
+  inset: -12% -8%;
+  z-index: -1;
+  background: radial-gradient(
+    70% 62% at 34% 42%,
+    rgb(5 5 5 / 0.62),
+    rgb(5 5 5 / 0.28) 58%,
+    transparent 78%
+  );
+  pointer-events: none;
 }
 .hero-mark {
   position: relative;
