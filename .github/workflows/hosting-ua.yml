@@ -1,0 +1,49 @@
+name: Deploy to Hosting.UA (Node app)
+
+# Manual only, so nothing reaches the host until the secrets are set and it is run by hand:
+# Actions → Deploy to Hosting.UA → Run workflow. The Cloudflare Pages workflow keeps
+# deploying on every push until the domain is cut over (see DEPLOY-HOSTING-UA.md).
+#
+# Secrets: HOSTING_UA_HOST (the server, e.g. vh3.hosting.ua), HOSTING_UA_USER (the cPanel
+# user), HOSTING_UA_DIR (the app root, e.g. /home/USER/namenlos.tattoo), HOSTING_UA_SSH_KEY
+# (a private key whose public half is in cPanel → SSH Access → Manage keys), and
+# DATABASE_URL for the migrations (the same Neon string the Pages deploy uses).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install --no-audit --no-fund
+      - name: Build the Node server and apply migrations
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: npm run build:node
+      - name: Install the deploy key
+        env:
+          KEY: ${{ secrets.HOSTING_UA_SSH_KEY }}
+          HOST: ${{ secrets.HOSTING_UA_HOST }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
+      - name: Upload the server and restart the app
+        env:
+          HOST: ${{ secrets.HOSTING_UA_HOST }}
+          USER: ${{ secrets.HOSTING_UA_USER }}
+          DIR: ${{ secrets.HOSTING_UA_DIR }}
+        run: |
+          rsync -az --delete -e "ssh -i ~/.ssh/deploy" .output "$USER@$HOST:$DIR/"
+          rsync -az -e "ssh -i ~/.ssh/deploy" app.mjs package.json "$USER@$HOST:$DIR/"
+          # Passenger restarts the app when tmp/restart.txt is touched.
+          ssh -i ~/.ssh/deploy "$USER@$HOST" "mkdir -p '$DIR/tmp' && touch '$DIR/tmp/restart.txt'"

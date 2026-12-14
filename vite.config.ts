@@ -149,7 +149,10 @@ export default defineConfig(({ command, isPreview }) => ({
     ...(command === "build" || isPreview
       ? [
           nitro({
-            preset: "cloudflare-pages",
+            // Cloudflare Pages for the deploy workflow (the default). `NITRO_PRESET=node-server`
+            // (npm run build:node) builds the plain Node server the Hosting.UA cPanel
+            // "Setup Node.js App" starts — see DEPLOY-HOSTING-UA.md.
+            preset: (process.env.NITRO_PRESET || "cloudflare-pages") as "cloudflare-pages",
             // Auto-registers server/middleware/* (the PWA install page +
             // manifest + head-tag middleware). Nitro v3 defaults serverDir to
             // false, so removing this silently unwires /?install=1 on deploys.
