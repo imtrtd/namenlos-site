@@ -5,7 +5,7 @@ import { MediaImg } from "@/components/media-img";
 import { SprayTitle } from "@/components/spray-title";
 import { TapeBand } from "@/components/tape-band";
 import { useI18n, type Lang } from "@/lib/i18n";
-import { WORKS, type FlashItem } from "@/lib/catalog";
+import { type FlashItem } from "@/lib/catalog";
 import { SITE } from "@/lib/site";
 import { upcomingEvents, eventLine, KINKY_IG, KINKY_WEB, NAMENLOS_IG } from "@/lib/events";
 
@@ -28,8 +28,9 @@ export const Route = createFileRoute("/")({
 function Home() {
   const { t, lang } = useI18n();
   const upcoming = upcomingEvents(useLoaderData({ from: "__root__" }).events);
-  const previewFlash = useLoaderData({ from: "__root__" }).designs.slice(0, 6);
-  const previewWorks = WORKS.slice(0, 6);
+  const root = useLoaderData({ from: "__root__" });
+  const previewFlash = root.designs.slice(0, 6);
+  const previewWorks = root.works.slice(0, 6);
 
   return (
     <SiteShell>
@@ -39,11 +40,10 @@ function Home() {
             <p className="eyebrow">{t("hero.kicker")}</p>
             <SprayTitle
               text={`${t("hero.title1")} ${t("hero.title2")}`}
-              className="mt-3 font-display text-5xl uppercase leading-[0.88] tracking-wide text-fg sm:text-7xl lg:text-8xl"
+              className="hero-title mt-6 uppercase text-fg"
             >
-              {t("hero.title1")}
-              <br />
-              <em className="not-italic text-yellow">{t("hero.title2")}</em>
+              <span className="hero-title-line">{t("hero.title1")}</span>
+              <span className="hero-title-line hero-title-line-accent">{t("hero.title2")}</span>
             </SprayTitle>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
               {t("hero.lead")}

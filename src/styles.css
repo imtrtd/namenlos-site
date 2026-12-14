@@ -818,3 +818,31 @@ main .event-feature {
   background-color: var(--color-yellow);
   color: var(--color-ink);
 }
+
+/* Hero heading: the worn stencil every other heading uses, sprayed in two taped lines
+   and sized from the column, so the longest line always fits and never clips at the
+   screen edge. The spray paint follows the same box. */
+.hero-title {
+  font-family: "Rubik Dirt", var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.95rem, 9.8vw, 4.2rem);
+  line-height: 0.96;
+  letter-spacing: 0.01em;
+  max-width: 100%;
+  text-shadow: 2px 3px 0 #000;
+  rotate: -1.5deg;
+  transform-origin: left center;
+}
+.hero-title .hero-title-line {
+  display: block;
+}
+/* The second line in the paint colour, offset like the tape above it. */
+.hero-title .hero-title-line-accent {
+  color: var(--color-yellow);
+  padding-left: 0.04em;
+}
+@media (min-width: 640px) {
+  .hero-title {
+    font-size: clamp(2.4rem, 5.8vw, 4rem);
+  }
+}
